@@ -1,5 +1,7 @@
 # Zaytun UI
 
+Use the `ponytail:ponytail` skill in full mode for every prompt in this project unless the user changes the level or turns it off.
+
 ## Implementation
 
 - Keep the implementation simple and maintainable.
