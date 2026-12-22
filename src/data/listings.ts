@@ -1,0 +1,58 @@
+export const listings = [
+  {
+    id: 1,
+    title: 'iPhone 15 Pro',
+    price: 8500000,
+    location: 'Chilonzor',
+    imageUrl: '/listings/iphone-15-pro.jpg',
+  },
+  {
+    id: 2,
+    title: 'MacBook Pro',
+    price: 9200000,
+    location: 'Yunusobod',
+    imageUrl: '/listings/macbook.jpg',
+  },
+  {
+    id: 3,
+    title: 'Tufted lounge chair',
+    price: 850000,
+    location: 'Mirzo Ulug‘bek',
+    imageUrl: '/listings/chair.jpg',
+  },
+  {
+    id: 4,
+    title: 'City bicycle',
+    price: 2400000,
+    location: 'Yakkasaroy',
+    imageUrl: '/listings/bike.jpg',
+  },
+  {
+    id: 5,
+    title: 'Wireless headphones',
+    price: 1400000,
+    location: 'Mirobod',
+    imageUrl: '/listings/headphones.jpg',
+  },
+  {
+    id: 6,
+    title: 'Sony camera kit',
+    price: 6700000,
+    location: 'Shayxontohur',
+    imageUrl: '/listings/camera.jpg',
+  },
+  {
+    id: 7,
+    title: 'Nike sneakers',
+    price: 720000,
+    location: 'Olmazor',
+    imageUrl: '/listings/sneakers.jpg',
+  },
+  {
+    id: 8,
+    title: 'Classic wristwatch',
+    price: 950000,
+    location: 'Sergeli',
+    imageUrl: '/listings/watch.jpg',
+  },
+]
