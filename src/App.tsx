@@ -18,6 +18,7 @@ function App() {
   const [page, setPage] = useState<Page>('Home')
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<Category | null>(null)
+  const [district, setDistrict] = useState('')
   const searchTerm = query.trim().toLowerCase()
   const [favourites, setFavourites] = useState<number[]>([])
 
@@ -39,7 +40,12 @@ function App() {
         <Header onNavigate={navigate} />
         {page === 'Home' && (
           <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6 md:pt-8">
-            <SearchSection query={query} onQueryChange={setQuery} />
+            <SearchSection
+              query={query}
+              onQueryChange={setQuery}
+              district={district}
+              onDistrictChange={setDistrict}
+            />
           </div>
         )}
       </div>
@@ -47,7 +53,8 @@ function App() {
         {page === 'Home' && <CategoryGrid selected={category} onSelect={setCategory} />}
         {page === 'Home' || page === 'Saved' ? (
           <ListingGrid
-            key={`${category}:${searchTerm}`}
+            key={`${category}:${district}:${searchTerm}`}
+            district={district}
             category={category}
             searchTerm={searchTerm}
             savedOnly={page === 'Saved'}

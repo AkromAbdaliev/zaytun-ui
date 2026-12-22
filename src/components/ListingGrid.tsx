@@ -6,6 +6,7 @@ import ListingCard from './ListingCard'
 const initialCount = 4
 
 interface ListingGridProps {
+  district: string
   category: Category | null
   searchTerm: string
   savedOnly: boolean
@@ -13,11 +14,14 @@ interface ListingGridProps {
   onToggleFavourite: (id: number) => void
 }
 
-export default function ListingGrid({ category, searchTerm, savedOnly, favourites, onToggleFavourite }: ListingGridProps) {
+export default function ListingGrid({
+  district, category, searchTerm, savedOnly, favourites, onToggleFavourite,
+}: ListingGridProps) {
   const [visibleCount, setVisibleCount] = useState(initialCount)
   const matches = savedOnly
     ? listings.filter(listing => favourites.includes(listing.id))
     : listings.filter(listing =>
+        (!district || listing.location === district) &&
         (category === null || listing.category === category) &&
         listing.title.toLowerCase().includes(searchTerm)
       )
@@ -32,7 +36,7 @@ export default function ListingGrid({ category, searchTerm, savedOnly, favourite
       ) : (
         <div className="mb-4 flex items-center justify-between gap-2">
           <h2 id="listings-heading" tabIndex={-1} aria-live="polite" className="scroll-mt-52 text-xl font-semibold md:scroll-mt-4 md:text-2xl">
-            {category || searchTerm ? `${category ?? 'Results'} (${matches.length})` : (
+            {category || district || searchTerm ? `${category ?? 'Results'} (${matches.length})` : (
               <>Discover<span className="hidden md:inline"> listings</span></>
             )}
           </h2>
@@ -50,7 +54,7 @@ export default function ListingGrid({ category, searchTerm, savedOnly, favourite
 
       {visibleListings.length === 0 && (
         <p className="text-muted">
-          {savedOnly ? 'Tap the heart on a listing to save it here.' : 'No listings found. Try a different category or search.'}
+          {savedOnly ? 'Tap the heart on a listing to save it here.' : 'No listings found. Try a different district, category or search.'}
         </p>
       )}
 

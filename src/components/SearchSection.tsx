@@ -1,11 +1,18 @@
 import { ChevronDown, MapPin, Search } from 'lucide-react'
+import { listings } from '../data/listings'
+
+const districts = [...new Set(listings.map(listing => listing.location))].sort()
 
 interface SearchSectionProps {
   query: string
   onQueryChange: (query: string) => void
+  district: string
+  onDistrictChange: (district: string) => void
 }
 
-export default function SearchSection({ query, onQueryChange }: SearchSectionProps) {
+export default function SearchSection({
+  query, onQueryChange, district, onDistrictChange,
+}: SearchSectionProps) {
   return (
     <section className="md:rounded-2xl md:bg-accent md:p-8">
 
@@ -50,14 +57,21 @@ export default function SearchSection({ query, onQueryChange }: SearchSectionPro
 
       </form>
 
-      <button
-        type="button"
-        className="mt-2 flex min-h-10 cursor-pointer md:mt-4 md:min-h-0 items-center gap-2 text-sm text-primary"
-      >
+      <label className="relative mt-2 flex w-fit items-center gap-2 text-sm text-primary md:mt-4">
         <MapPin size={18} />
-        Tashkent, Uzbekistan
-        <ChevronDown size={16} />
-      </button>
+        <select
+          aria-label="Filter listings by Tashkent district"
+          value={district}
+          onChange={event => onDistrictChange(event.target.value)}
+          className="min-h-10 cursor-pointer appearance-none rounded bg-transparent pr-6 focus-visible:outline-2 focus-visible:outline-primary md:min-h-0"
+        >
+          <option value="">All Tashkent districts</option>
+          {districts.map(name => (
+            <option key={name} value={name}>{name}</option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-0" size={16} />
+      </label>
 
     </section>
   )
