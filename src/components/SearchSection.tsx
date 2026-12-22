@@ -1,6 +1,11 @@
 import { ChevronDown, MapPin, Search } from 'lucide-react'
 
-export default function SearchSection() {
+interface SearchSectionProps {
+  query: string
+  onQueryChange: (query: string) => void
+}
+
+export default function SearchSection({ query, onQueryChange }: SearchSectionProps) {
   return (
     <section className="md:rounded-2xl md:bg-accent md:p-8">
 
@@ -12,12 +17,23 @@ export default function SearchSection() {
         Discover new and pre-loved items around you.
       </p>
 
-      <form className="flex items-center gap-2 rounded-xl bg-surface p-2 focus-within:ring-2 focus-within:ring-primary md:mt-6 md:gap-3">
+      <form
+        role="search"
+        onSubmit={event => {
+          event.preventDefault()
+          const heading = document.getElementById('listings-heading')
+          heading?.focus({ preventScroll: true })
+          heading?.scrollIntoView()
+        }}
+        className="flex items-center gap-2 rounded-xl bg-surface p-2 focus-within:ring-2 focus-within:ring-primary md:mt-6 md:gap-3"
+      >
 
         <Search className="ml-2 hidden text-muted md:block" size={22} />
 
         <input
           type="search"
+          value={query}
+          onChange={event => onQueryChange(event.target.value)}
           aria-label="Search listings"
           placeholder="Search items..."
           className="min-w-0 flex-1 p-2 outline-none"

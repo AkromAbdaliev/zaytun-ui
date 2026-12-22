@@ -5,17 +5,20 @@ import ListingCard from './ListingCard'
 const initialCount = 4
 
 interface ListingGridProps {
+  searchTerm: string
   savedOnly: boolean
   favourites: number[]
   onToggleFavourite: (id: number) => void
 }
 
-export default function ListingGrid({ savedOnly, favourites, onToggleFavourite }: ListingGridProps) {
+export default function ListingGrid({ searchTerm, savedOnly, favourites, onToggleFavourite }: ListingGridProps) {
   const [visibleCount, setVisibleCount] = useState(initialCount)
-  const showingAll = visibleCount >= listings.length
-  const visibleListings = savedOnly
+  const matches = savedOnly
     ? listings.filter(listing => favourites.includes(listing.id))
-    : listings.slice(0, visibleCount)
+    : listings.filter(listing => listing.title.toLowerCase().includes(searchTerm))
+  const visibleListings = savedOnly ? matches : matches.slice(0, visibleCount)
+  const canPaginate = !savedOnly && matches.length > initialCount
+  const showingAll = visibleCount >= matches.length
 
   return (
     <section aria-labelledby="listings-heading" className="mt-6 md:mt-8">
@@ -23,21 +26,27 @@ export default function ListingGrid({ savedOnly, favourites, onToggleFavourite }
         <h1 id="listings-heading" className="mb-4 text-2xl font-semibold">Saved listings</h1>
       ) : (
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 id="listings-heading" className="text-xl font-semibold md:text-2xl">
-            Discover<span className="hidden md:inline"> listings</span>
+          <h2 id="listings-heading" tabIndex={-1} aria-live="polite" className="scroll-mt-52 text-xl font-semibold md:scroll-mt-4 md:text-2xl">
+            {searchTerm ? `Results (${matches.length})` : (
+              <>Discover<span className="hidden md:inline"> listings</span></>
+            )}
           </h2>
-          <button
-            type="button"
-            className="cursor-pointer py-2 text-sm font-medium text-primary hover:underline md:text-base"
-            onClick={() => setVisibleCount(showingAll ? initialCount : listings.length)}
-          >
-            {showingAll ? 'Show less' : 'View all'}
-          </button>
+          {canPaginate && (
+            <button
+              type="button"
+              className="cursor-pointer py-2 text-sm font-medium text-primary hover:underline md:text-base"
+              onClick={() => setVisibleCount(showingAll ? initialCount : matches.length)}
+            >
+              {showingAll ? 'Show less' : 'View all'}
+            </button>
+          )}
         </div>
       )}
 
       {visibleListings.length === 0 && (
-        <p className="text-muted">Tap the heart on a listing to save it here.</p>
+        <p className="text-muted">
+          {savedOnly ? 'Tap the heart on a listing to save it here.' : 'No listings found. Try another search.'}
+        </p>
       )}
 
       <div className="grid grid-cols-2 gap-3 md:gap-4">
@@ -51,7 +60,7 @@ export default function ListingGrid({ savedOnly, favourites, onToggleFavourite }
         ))}
       </div>
 
-      {!savedOnly && listings.length > initialCount && (
+      {canPaginate && (
         <button
           type="button"
           className="mx-auto mt-6 block cursor-pointer rounded-lg border border-primary px-5 py-3 font-medium text-primary hover:bg-accent"

@@ -15,6 +15,8 @@ const messages = {
 
 function App() {
   const [page, setPage] = useState<Page>('Home')
+  const [query, setQuery] = useState('')
+  const searchTerm = query.trim().toLowerCase()
   const [favourites, setFavourites] = useState<number[]>([])
 
   function navigate(nextPage: Page) {
@@ -35,7 +37,7 @@ function App() {
         <Header onNavigate={navigate} />
         {page === 'Home' && (
           <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6 md:pt-8">
-            <SearchSection />
+            <SearchSection query={query} onQueryChange={setQuery} />
           </div>
         )}
       </div>
@@ -43,6 +45,8 @@ function App() {
         {page === 'Home' && <CategoryGrid />}
         {page === 'Home' || page === 'Saved' ? (
           <ListingGrid
+            key={searchTerm}
+            searchTerm={searchTerm}
             savedOnly={page === 'Saved'}
             favourites={favourites}
             onToggleFavourite={toggleFavourite}
