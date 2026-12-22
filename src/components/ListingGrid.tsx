@@ -2,10 +2,13 @@ import { useState } from 'react'
 import type { Category } from '../data/categories'
 import { listings } from '../data/listings'
 import ListingCard from './ListingCard'
+import ListingControls, { type PriceRange } from './ListingControls'
 
 const initialCount = 4
 
 interface ListingGridProps {
+  price: PriceRange
+  onPriceChange: (price: PriceRange) => void
   district: string
   category: Category | null
   searchTerm: string
@@ -15,12 +18,14 @@ interface ListingGridProps {
 }
 
 export default function ListingGrid({
-  district, category, searchTerm, savedOnly, favourites, onToggleFavourite,
+  price, onPriceChange, district, category, searchTerm, savedOnly, favourites, onToggleFavourite,
 }: ListingGridProps) {
   const [visibleCount, setVisibleCount] = useState(initialCount)
   const matches = savedOnly
     ? listings.filter(listing => favourites.includes(listing.id))
     : listings.filter(listing =>
+        (price.min === undefined || listing.price >= price.min) &&
+        (price.max === undefined || listing.price <= price.max) &&
         (!district || listing.location === district) &&
         (category === null || listing.category === category) &&
         listing.title.toLowerCase().includes(searchTerm)
@@ -36,7 +41,7 @@ export default function ListingGrid({
       ) : (
         <div className="mb-4 flex items-center justify-between gap-2">
           <h2 id="listings-heading" tabIndex={-1} aria-live="polite" className="scroll-mt-52 text-xl font-semibold md:scroll-mt-4 md:text-2xl">
-            {category || district || searchTerm ? `${category ?? 'Results'} (${matches.length})` : (
+            {category || district || searchTerm || price.min !== undefined || price.max !== undefined ? `${category ?? 'Results'} (${matches.length})` : (
               <>Discover<span className="hidden md:inline"> listings</span></>
             )}
           </h2>
@@ -52,9 +57,19 @@ export default function ListingGrid({
         </div>
       )}
 
+      {!savedOnly && (
+        <ListingControls
+          price={price}
+          onPriceChange={range => {
+            setVisibleCount(initialCount)
+            onPriceChange(range)
+          }}
+        />
+      )}
+
       {visibleListings.length === 0 && (
         <p className="text-muted">
-          {savedOnly ? 'Tap the heart on a listing to save it here.' : 'No listings found. Try a different district, category or search.'}
+          {savedOnly ? 'Tap the heart on a listing to save it here.' : 'No listings found. Try changing your filters or search.'}
         </p>
       )}
 

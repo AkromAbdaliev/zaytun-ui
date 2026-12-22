@@ -47,7 +47,7 @@ export default function LocationModal({ district, onDistrictChange }: LocationMo
         onClick={event => {
           if (event.target === event.currentTarget) event.currentTarget.close()
         }}
-        className="location-dialog fixed inset-0 mx-auto mt-[max(1rem,env(safe-area-inset-top))] w-[calc(100%-1.5rem)] max-w-[520px] overflow-hidden rounded-2xl bg-surface text-heading shadow-xl backdrop:bg-heading/40 md:m-auto"
+        className="market-dialog fixed inset-0 mx-auto mt-[max(1rem,env(safe-area-inset-top))] w-[calc(100%-1.5rem)] max-w-[520px] overflow-hidden rounded-2xl bg-surface text-heading shadow-xl backdrop:bg-heading/40 md:m-auto"
       >
         <div className="flex max-h-[calc(100dvh-3rem)] flex-col gap-3 p-4 md:h-[min(38rem,85dvh)] md:p-6">
           <div className="flex items-center justify-between gap-2">
