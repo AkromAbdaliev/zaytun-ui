@@ -18,6 +18,7 @@ import ListingDetails from './pages/ListingDetails'
 import Messages from './pages/Messages'
 import Notifications from './pages/Notifications'
 import Profile from './pages/Profile'
+import Register from './pages/Register'
 
 function MessagePage({ title, message }: { title: string; message: string }) {
   return (
@@ -142,6 +143,7 @@ function App() {
         <Routes>
           <Route path="/" element={renderListings(false)} />
           <Route path="/saved" element={renderListings(true)} />
+          <Route path="/register" element={<Register />} />
           <Route
             path="/listing/:id"
             element={state.status === 'ready' ? (
