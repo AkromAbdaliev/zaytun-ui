@@ -1,4 +1,4 @@
-import { ArrowLeft, Heart, MapPin, Pencil } from 'lucide-react'
+import { ArrowLeft, Heart, MapPin, MessageCircle, Pencil } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import DeleteListingDialog from '../components/DeleteListingDialog'
 import PublishedTime from '../components/PublishedTime'
@@ -65,6 +65,14 @@ export default function ListingDetails({
             <Heart size={20} fill={saved ? 'currentColor' : 'none'} />
             {saved ? 'Saved' : 'Save listing'}
           </button>
+          {!canManage && (
+            <Link
+              to={`/messages/${listing.id}`}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 font-medium text-primary motion-safe:transition hover:bg-accent motion-safe:active:scale-[0.98]"
+            >
+              <MessageCircle size={18} /> Message seller
+            </Link>
+          )}
           {canManage && (
             <>
               <Link

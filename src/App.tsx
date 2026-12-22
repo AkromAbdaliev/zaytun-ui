@@ -14,6 +14,7 @@ import { useListings } from './hooks/useListings'
 import ListingForm from './components/ListingForm'
 import EditListing from './pages/EditListing'
 import ListingDetails from './pages/ListingDetails'
+import Messages from './pages/Messages'
 import Profile from './pages/Profile'
 
 function MessagePage({ title, message }: { title: string; message: string }) {
@@ -150,7 +151,19 @@ function App() {
               <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
             )}
           />
-          <Route path="/messages" element={<MessagePage title="Chat" message="You have no messages yet." />} />
+          <Route
+            path="/messages/:id?"
+            element={state.status === 'ready' ? (
+              <Messages listings={state.listings.filter(item => !localListings.some(local => local.id === item.id))} />
+            ) : state.status === 'error' ? (
+              <section className="py-8 text-center">
+                <p role="alert">Couldn’t load the listings for your conversations.</p>
+                <button type="button" onClick={retry} className="mt-3 min-h-11 cursor-pointer text-primary underline">Try again</button>
+              </section>
+            ) : (
+              <p role="status" className="py-8 text-center text-muted">Loading conversations…</p>
+            )}
+          />
           <Route
             path="/profile"
             element={
