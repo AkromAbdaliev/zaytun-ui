@@ -31,14 +31,16 @@ function App() {
 
   return (
     <div className="pb-[calc(4rem+1px+env(safe-area-inset-bottom))] md:pb-0">
-      <Header onNavigate={navigate} />
-      <main className="mx-auto min-h-[65dvh] max-w-7xl px-4 py-4 md:px-6 md:py-8">
+      <div className="max-md:sticky max-md:top-0 max-md:z-30 max-md:bg-background">
+        <Header onNavigate={navigate} />
         {page === 'Home' && (
-          <>
+          <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6 md:pt-8">
             <SearchSection />
-            <CategoryGrid />
-          </>
+          </div>
         )}
+      </div>
+      <main className={`mx-auto flow-root min-h-[65dvh] max-w-7xl px-4 pb-4 md:px-6 md:pb-8 ${page === "Home" ? "" : "pt-4 md:pt-8"}`}>
+        {page === 'Home' && <CategoryGrid />}
         {page === 'Home' || page === 'Saved' ? (
           <ListingGrid
             savedOnly={page === 'Saved'}
