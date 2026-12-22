@@ -30,6 +30,7 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
   const [profile, setProfile] = useState(loadProfile)
   const [error, setError] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
+  const logoutDialog = useRef<HTMLDialogElement>(null)
   const displayName = profile.name || user?.username || (user ? 'Demo user' : 'Guest')
   const initials = displayName.split(/\s+/).slice(0, 2).map(word => word.charAt(0)).join('').toUpperCase()
 
@@ -89,7 +90,12 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 text-sm">
         <p className="text-muted">Your profile and listings are saved only in this browser.</p>
         {user ? (
-          <button type="button" onClick={endDemoSession} className="min-h-11 cursor-pointer font-semibold text-primary hover:underline">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => logoutDialog.current?.showModal()}
+            className="min-h-11 cursor-pointer font-semibold text-primary hover:underline"
+          >
             End demo session
           </button>
         ) : (
@@ -103,6 +109,38 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
           </div>
         )}
       </div>
+
+      <dialog
+        ref={logoutDialog}
+        aria-labelledby="logout-title"
+        aria-describedby="logout-description"
+        onClick={event => {
+          if (event.target === event.currentTarget) event.currentTarget.close()
+        }}
+        className="market-dialog fixed inset-0 m-auto max-h-[calc(100dvh-3rem)] w-[calc(100%-2rem)] max-w-md overscroll-contain rounded-2xl bg-surface text-heading shadow-xl backdrop:bg-heading/40"
+      >
+        <div className="p-5 md:p-6">
+          <h2 id="logout-title" className="text-xl font-semibold">End demo session?</h2>
+          <p id="logout-description" className="mt-2 text-sm leading-6">
+            You’ll return to guest mode. Your listings and saved items will stay in this browser.
+          </p>
+          <div className="sell-actions mt-5">
+            <button type="button" className="cursor-pointer text-primary hover:bg-background" onClick={() => logoutDialog.current?.close()}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="cursor-pointer bg-primary text-white hover:bg-primary/90"
+              onClick={() => {
+                logoutDialog.current?.close()
+                endDemoSession()
+              }}
+            >
+              Log out
+            </button>
+          </div>
+        </div>
+      </dialog>
 
       <dialog
         ref={dialog}
