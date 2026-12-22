@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import CategoryGrid from './components/CategoryGrid'
 import Footer from './components/Footer'
 import Header from './components/Header'
@@ -15,6 +15,18 @@ const messages = {
   Notifications: 'You have no notifications yet.',
 }
 
+const favouritesKey = 'zaytun.favourites'
+
+function loadFavourites(): number[] {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem(favouritesKey) ?? '[]')
+    if (!Array.isArray(ids)) return []
+    return ids.filter((id: unknown): id is number => Number.isSafeInteger(id))
+  } catch {
+    return []
+  }
+}
+
 function App() {
   const [page, setPage] = useState<Page>('Home')
   const [query, setQuery] = useState('')
@@ -23,7 +35,15 @@ function App() {
   const [price, setPrice] = useState<PriceRange>({})
   const [sort, setSort] = useState<SortOrder>('default')
   const searchTerm = query.trim().toLowerCase()
-  const [favourites, setFavourites] = useState<number[]>([])
+  const [favourites, setFavourites] = useState(loadFavourites)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(favouritesKey, JSON.stringify(favourites))
+    } catch {
+      // Keep favourites in React state if browser storage is blocked or full.
+    }
+  }, [favourites])
 
   function navigate(nextPage: Page) {
     setPage(nextPage)
