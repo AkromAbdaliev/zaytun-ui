@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+@theme {
+  --color-primary: #526B36;
+  --color-heading: #263322;
+  --color-accent: #DDE7CF;
+  --color-background: #F8F9F5;
+  --color-surface: #FFFFFF;
+  --color-muted: #6B7280;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-heading;
+  }
+}
