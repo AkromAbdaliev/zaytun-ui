@@ -80,7 +80,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <div className="rounded-2xl border border-gray-200 bg-surface p-5 shadow-sm sm:p-8">
         <h1 className="text-2xl font-bold md:text-3xl">{login ? 'Log in to Zaytun' : 'Create your account'}</h1>
         <p id="demo-note" className="mt-3 rounded-xl bg-accent/60 p-3 text-sm">
-          Use sample details and a test password. This demo starts a session until refresh. It doesn’t verify credentials or create an account.
+          Use sample details and a test password. This tab remembers your demo session across refreshes. The demo doesn’t verify credentials or create an account.
         </p>
         <form
           method="post"
