@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Heart, MapPin, Pencil, UserRound } from 'lucide-react'
 import { Link } from 'react-router'
+import { useAuth } from '../context/AuthContext'
 
 interface ProfileProps {
   districts: string[]
@@ -25,10 +26,12 @@ function loadProfile() {
 }
 
 export default function Profile({ districts, savedCount }: ProfileProps) {
+  const { user, endDemoSession } = useAuth()
   const [profile, setProfile] = useState(loadProfile)
   const [error, setError] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
-  const initials = profile.name.split(/\s+/).slice(0, 2).map(word => word.charAt(0)).join('').toUpperCase()
+  const displayName = profile.name || user?.username || (user ? 'Demo user' : 'Guest')
+  const initials = displayName.split(/\s+/).slice(0, 2).map(word => word.charAt(0)).join('').toUpperCase()
 
   function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -55,10 +58,11 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
       <div className="flex flex-wrap items-center gap-5 rounded-2xl bg-accent p-5 md:p-8">
         <div className="flex min-w-0 flex-1 basis-64 items-center gap-4">
           <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-full bg-primary text-xl font-semibold text-white md:size-20">
-            {initials || <UserRound size={30} />}
+            {profile.name || user ? initials : <UserRound size={30} />}
           </span>
           <div className="min-w-0">
-            <h2 className="text-xl font-semibold wrap-anywhere md:text-2xl">{profile.name || 'Guest'}</h2>
+            <h2 className="text-xl font-semibold wrap-anywhere md:text-2xl">{displayName}</h2>
+            {user && <p className="mt-1 text-sm wrap-anywhere">Demo session · {user.email}</p>}
             <p className="mt-1 flex items-center gap-1 text-sm text-primary">
               <MapPin size={16} /> {profile.district ? `${profile.district}, Tashkent` : 'Tashkent'}
             </p>
@@ -84,14 +88,20 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 text-sm">
         <p className="text-muted">Your profile and listings are saved only in this browser.</p>
-        <div className="flex items-center gap-4 text-primary">
-          <Link to="/login" className="inline-flex min-h-11 items-center font-semibold hover:underline">
-            Log in
-          </Link>
-          <Link to="/register" className="inline-flex min-h-11 items-center font-medium hover:underline">
-            Create an account
-          </Link>
-        </div>
+        {user ? (
+          <button type="button" onClick={endDemoSession} className="min-h-11 cursor-pointer font-semibold text-primary hover:underline">
+            End demo session
+          </button>
+        ) : (
+          <div className="flex items-center gap-4 text-primary">
+            <Link to="/login" className="inline-flex min-h-11 items-center font-semibold hover:underline">
+              Log in
+            </Link>
+            <Link to="/register" className="inline-flex min-h-11 items-center font-medium hover:underline">
+              Create an account
+            </Link>
+          </div>
+        )}
       </div>
 
       <dialog

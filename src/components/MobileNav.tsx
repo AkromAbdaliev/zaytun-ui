@@ -1,12 +1,13 @@
-import { Heart, House, MessageCircle, Plus, User } from 'lucide-react'
+import { Heart, House, MessageCircle, Plus } from 'lucide-react'
 import { NavLink } from 'react-router'
+import ProfileIcon from './ProfileIcon'
 
 const items = [
   { label: 'Home', to: '/', icon: House },
   { label: 'Saved', to: '/saved', icon: Heart },
   { label: 'Sell', to: '/sell', icon: Plus },
   { label: 'Chat', to: '/messages', icon: MessageCircle },
-  { label: 'Profile', to: '/profile', icon: User },
+  { label: 'Profile', to: '/profile', icon: ProfileIcon },
 ] as const
 
 export default function MobileNav() {

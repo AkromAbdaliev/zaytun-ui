@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, CircleCheck, Eye, EyeOff } from 'lucide-react'
-import { Link } from 'react-router'
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
+import { Link, Navigate, useNavigate } from 'react-router'
+import { useAuth } from '../context/AuthContext'
 
 const field = 'min-h-12 w-full rounded-xl bg-background px-3 py-3 text-base font-normal ring-1 ring-primary/20 focus:outline-2 focus:outline-primary'
 
@@ -42,14 +43,18 @@ function PasswordField({ name, label, autoComplete }: PasswordFieldProps) {
 
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const login = mode === 'login'
-  const [validated, setValidated] = useState(false)
+  const { user, startDemoSession } = useAuth()
+  const navigate = useNavigate()
+
+  if (user) return <Navigate to="/profile" replace />
 
   function validate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
+    const data = new FormData(form)
     if (!login) {
       const confirm = form.elements.namedItem('confirmPassword')
-      if (confirm instanceof HTMLInputElement && new FormData(form).get('password') !== confirm.value) {
+      if (confirm instanceof HTMLInputElement && data.get('password') !== confirm.value) {
         confirm.setCustomValidity('Passwords do not match.')
         confirm.reportValidity()
         return
@@ -57,7 +62,11 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     }
 
     form.reset()
-    setValidated(true)
+    startDemoSession({
+      email: String(data.get('email')).trim(),
+      username: String(data.get('username') ?? '').trim() || undefined,
+    })
+    navigate('/profile', { replace: true })
   }
 
   return (
@@ -67,55 +76,41 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       </Link>
       <div className="rounded-2xl border border-gray-200 bg-surface p-5 shadow-sm sm:p-8">
         <h1 className="text-2xl font-bold md:text-3xl">{login ? 'Log in to Zaytun' : 'Create your account'}</h1>
-        {validated ? (
-          <div className="mt-5">
-            <div role="status" className="rounded-xl bg-accent p-4">
-              <p className="flex items-center gap-2 font-semibold"><CircleCheck size={20} /> Form checks passed</p>
-              <p className="mt-2 text-sm">The demo cleared your entries. {login ? 'You’re still browsing as a guest.' : 'No account was created.'}</p>
-            </div>
-            <button type="button" onClick={() => setValidated(false)} className="mt-4 min-h-11 cursor-pointer font-medium text-primary hover:underline">
-              {login ? 'Try another login' : 'Try another registration'}
-            </button>
-          </div>
-        ) : (
-          <>
-            <p id="demo-note" className="mt-3 rounded-xl bg-accent/60 p-3 text-sm">
-              Use sample details and a test password. This demo checks the form locally without sending or saving your entries.
-            </p>
-            <form
-              method="post"
-              aria-describedby="demo-note"
-              onSubmit={validate}
-              onInput={login ? undefined : event => {
-                const confirm = event.currentTarget.elements.namedItem('confirmPassword')
-                if (confirm instanceof HTMLInputElement) confirm.setCustomValidity('')
-              }}
-              className="mt-5 flex flex-col gap-5 text-sm font-medium"
-            >
+        <p id="demo-note" className="mt-3 rounded-xl bg-accent/60 p-3 text-sm">
+          Use sample details and a test password. This demo starts a session until refresh. It doesn’t verify credentials or create an account.
+        </p>
+        <form
+          method="post"
+          aria-describedby="demo-note"
+          onSubmit={validate}
+          onInput={login ? undefined : event => {
+            const confirm = event.currentTarget.elements.namedItem('confirmPassword')
+            if (confirm instanceof HTMLInputElement) confirm.setCustomValidity('')
+          }}
+          className="mt-5 flex flex-col gap-5 text-sm font-medium"
+        >
+          <label className="grid gap-2">
+            Email
+            <input type="email" name="email" autoComplete={login ? 'username' : 'email'} required placeholder="you@example.com" className={field} />
+          </label>
+          {!login && (
+            <>
               <label className="grid gap-2">
-                Email
-                <input type="email" name="email" autoComplete={login ? 'username' : 'email'} required placeholder="you@example.com" className={field} />
+                Username (optional)
+                <input name="username" autoComplete="username" className={field} />
               </label>
-              {!login && (
-                <>
-                  <label className="grid gap-2">
-                    Username (optional)
-                    <input name="username" autoComplete="username" className={field} />
-                  </label>
-                  <label className="grid gap-2">
-                    Phone (optional)
-                    <input type="tel" name="phone" autoComplete="tel" placeholder="+998 90 123 45 67" className={field} />
-                  </label>
-                </>
-              )}
-              <PasswordField name="password" label="Password" autoComplete={login ? 'current-password' : 'new-password'} />
-              {!login && <PasswordField name="confirmPassword" label="Confirm password" autoComplete="new-password" />}
-              <button type="submit" className="min-h-12 cursor-pointer rounded-xl bg-primary px-6 py-3 text-base font-semibold text-white hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:transition motion-safe:active:scale-[0.98]">
-                {login ? 'Check login' : 'Check registration'}
-              </button>
-            </form>
-          </>
-        )}
+              <label className="grid gap-2">
+                Phone (optional)
+                <input type="tel" name="phone" autoComplete="tel" placeholder="+998 90 123 45 67" className={field} />
+              </label>
+            </>
+          )}
+          <PasswordField name="password" label="Password" autoComplete={login ? 'current-password' : 'new-password'} />
+          {!login && <PasswordField name="confirmPassword" label="Confirm password" autoComplete="new-password" />}
+          <button type="submit" className="min-h-12 cursor-pointer rounded-xl bg-primary px-6 py-3 text-base font-semibold text-white hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:transition motion-safe:active:scale-[0.98]">
+            {login ? 'Log in to demo' : 'Start demo session'}
+          </button>
+        </form>
         <p className="mt-5 text-center text-sm text-muted">
           {login ? 'New to Zaytun?' : 'Already have an account?'}{' '}
           <Link to={login ? '/register' : '/login'} className="font-semibold text-primary hover:underline">

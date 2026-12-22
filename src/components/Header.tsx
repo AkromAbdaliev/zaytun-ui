@@ -1,5 +1,6 @@
-import { Bell, Heart, MessageCircle, Plus, User } from 'lucide-react'
+import { Bell, Heart, MessageCircle, Plus } from 'lucide-react'
 import { Link } from 'react-router'
+import ProfileIcon from './ProfileIcon'
 
 export default function Header({ unreadCount }: { unreadCount: number }) {
   return (
@@ -33,7 +34,7 @@ export default function Header({ unreadCount }: { unreadCount: number }) {
           </Link>
 
           <Link aria-label="Profile" to="/profile">
-            <User size={22} />
+            <ProfileIcon size={22} />
           </Link>
 
           <Link
