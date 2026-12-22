@@ -1,16 +1,27 @@
 import { Heart, MapPin } from 'lucide-react'
 
+const timeZone = 'Asia/Tashkent'
+const dateFormat = new Intl.DateTimeFormat('en-GB', { timeZone, dateStyle: 'long' })
+const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone, timeStyle: 'short' })
+
+function formatPublishedAt(publishedAt: string) {
+  const published = new Date(publishedAt)
+  const date = dateFormat.format(published)
+  return date === dateFormat.format() ? `Today at ${timeFormat.format(published)}` : date
+}
+
 interface ListingCardProps {
   title: string
   price: number
   location: string
+  publishedAt: string
   imageUrl: string
   isFavourite: boolean
   onToggleFavourite: () => void
 }
 
 export default function ListingCard({
-  title, price, location, imageUrl, isFavourite, onToggleFavourite,
+  title, price, location, publishedAt, imageUrl, isFavourite, onToggleFavourite,
 }: ListingCardProps) {
   return (
     <article className="overflow-hidden rounded-xl border border-gray-200 bg-surface">
@@ -32,9 +43,13 @@ export default function ListingCard({
         <p className="mt-2 text-sm font-semibold sm:text-lg md:text-xl">
           {price.toLocaleString('en-US')} UZS
         </p>
-        <p className="mt-2 flex items-center gap-1 text-xs text-muted md:text-sm">
-          <MapPin size={16} />
-          {location}
+        <p className="mt-2 flex flex-col gap-1 text-xs text-muted md:flex-row md:flex-wrap md:items-center md:gap-2 md:text-sm">
+          <span className="flex items-center gap-1">
+            <MapPin size={16} />
+            {location}
+          </span>
+          <span aria-hidden="true" className="hidden md:inline">·</span>
+          <time dateTime={publishedAt}>{formatPublishedAt(publishedAt)}</time>
         </p>
       </div>
     </article>

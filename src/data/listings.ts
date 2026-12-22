@@ -13,7 +13,7 @@ interface Listing {
 export const listings: Listing[] = [
   {
     id: 1,
-    publishedAt: '2026-12-14',
+    publishedAt: '2026-12-14T11:15:00+05:00',
     category: 'Electronics',
     title: 'iPhone 15 Pro',
     price: 8500000,
@@ -22,7 +22,7 @@ export const listings: Listing[] = [
   },
   {
     id: 2,
-    publishedAt: '2026-12-17',
+    publishedAt: '2026-12-17T14:45:00+05:00',
     category: 'Electronics',
     title: 'MacBook Pro',
     price: 9200000,
@@ -31,7 +31,7 @@ export const listings: Listing[] = [
   },
   {
     id: 3,
-    publishedAt: '2026-12-19',
+    publishedAt: '2026-12-19T09:20:00+05:00',
     category: 'Furniture',
     title: 'Tufted lounge chair',
     price: 850000,
@@ -40,7 +40,7 @@ export const listings: Listing[] = [
   },
   {
     id: 4,
-    publishedAt: '2026-12-16',
+    publishedAt: '2026-12-16T17:40:00+05:00',
     category: 'Sports',
     title: 'City bicycle',
     price: 2400000,
@@ -49,7 +49,7 @@ export const listings: Listing[] = [
   },
   {
     id: 5,
-    publishedAt: '2026-12-20',
+    publishedAt: '2026-12-21T18:30:00+05:00',
     category: 'Electronics',
     title: 'Wireless headphones',
     price: 1400000,
@@ -58,7 +58,7 @@ export const listings: Listing[] = [
   },
   {
     id: 6,
-    publishedAt: '2026-12-15',
+    publishedAt: '2026-12-15T12:05:00+05:00',
     category: 'Electronics',
     title: 'Sony camera kit',
     price: 6700000,
@@ -67,7 +67,7 @@ export const listings: Listing[] = [
   },
   {
     id: 7,
-    publishedAt: '2026-12-21',
+    publishedAt: '2026-12-22T10:00:00+05:00',
     category: 'Fashion',
     title: 'Nike sneakers',
     price: 720000,
@@ -76,7 +76,7 @@ export const listings: Listing[] = [
   },
   {
     id: 8,
-    publishedAt: '2026-12-18',
+    publishedAt: '2026-12-18T08:55:00+05:00',
     category: 'Fashion',
     title: 'Classic wristwatch',
     price: 950000,
