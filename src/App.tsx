@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, Navigate, Outlet, Route, Routes, useLocation, useMatch, useNavigationType } from 'react-router'
+import { createPath, Link, Navigate, Outlet, Route, Routes, useLocation, useMatch, useNavigate, useNavigationType } from 'react-router'
 import { useAuth } from './context/AuthContext'
 import CategoryGrid from './components/CategoryGrid'
 import Footer from './components/Footer'
@@ -45,11 +45,11 @@ function loadFavourites(): number[] {
 
 function RequireSession() {
   const { user } = useAuth()
-  const { pathname, search, hash } = useLocation()
+  const location = useLocation()
 
   return user
     ? <Outlet />
-    : <Navigate to="/login" replace state={{ returnTo: pathname + search + hash }} />
+    : <Navigate to="/login" replace state={{ returnTo: createPath(location) }} />
 }
 
 function App() {
@@ -61,6 +61,7 @@ function App() {
     : []
   const home = useMatch('/')
   const location = useLocation()
+  const navigate = useNavigate()
   const navigationType = useNavigationType()
   const main = useRef<HTMLElement>(null)
   const search = useRef<HTMLDivElement>(null)
@@ -71,15 +72,16 @@ function App() {
   const [price, setPrice] = useState<PriceRange>({})
   const [sort, setSort] = useState<SortOrder>('default')
   const searchTerm = query.trim().toLowerCase()
-  const [favourites, setFavourites] = useState(loadFavourites)
+  const [storedFavourites, setFavourites] = useState(loadFavourites)
+  const favourites = user ? storedFavourites : []
 
   useEffect(() => {
     try {
-      localStorage.setItem(favouritesKey, JSON.stringify(favourites))
+      localStorage.setItem(favouritesKey, JSON.stringify(storedFavourites))
     } catch {
       // Keep favourites in React state if browser storage is blocked or full.
     }
-  }, [favourites])
+  }, [storedFavourites])
 
   useLayoutEffect(() => {
     if (navigationType !== 'POP') window.scrollTo(0, 0)
@@ -101,6 +103,11 @@ function App() {
   }, [location.pathname])
 
   function toggleFavourite(id: number) {
+    if (!user) {
+      navigate('/login', { state: { returnTo: createPath(location) } })
+      return
+    }
+
     setFavourites(ids => ids.includes(id)
       ? ids.filter(itemId => itemId !== id)
       : [...ids, id]
@@ -153,7 +160,6 @@ function App() {
         {home && <CategoryGrid selected={category} onSelect={setCategory} />}
         <Routes>
           <Route path="/" element={renderListings(false)} />
-          <Route path="/saved" element={renderListings(true)} />
           <Route path="/login" element={<AuthPage key="login" mode="login" />} />
           <Route path="/register" element={<AuthPage key="register" mode="register" />} />
           <Route
@@ -187,6 +193,7 @@ function App() {
             }
           />
           <Route element={<RequireSession />}>
+            <Route path="/saved" element={renderListings(true)} />
             <Route
               path="/sell"
               element={state.status === 'ready' ? (
