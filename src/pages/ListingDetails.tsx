@@ -1,5 +1,6 @@
 import { ArrowLeft, Heart, MapPin, MessageCircle, Pencil } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { useAuth } from '../context/AuthContext'
 import DeleteListingDialog from '../components/DeleteListingDialog'
 import PublishedTime from '../components/PublishedTime'
 import type { Listing } from '../data/listings'
@@ -15,6 +16,7 @@ interface ListingDetailsProps {
 export default function ListingDetails({
   localListings, listings, favourites, onToggleFavourite, onDelete,
 }: ListingDetailsProps) {
+  const { user } = useAuth()
   const navigate = useNavigate()
   const { id } = useParams()
   const listing = listings.find(item => String(item.id) === id)
@@ -28,7 +30,7 @@ export default function ListingDetails({
     )
   }
 
-  const canManage = localListings.some(item => item.id === listing.id)
+  const isLocal = localListings.some(item => item.id === listing.id)
   const saved = favourites.includes(listing.id)
 
   return (
@@ -65,7 +67,7 @@ export default function ListingDetails({
             <Heart size={20} fill={saved ? 'currentColor' : 'none'} />
             {saved ? 'Saved' : 'Save listing'}
           </button>
-          {!canManage && (
+          {!isLocal && (
             <Link
               to={`/messages/${listing.id}`}
               className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 font-medium text-primary motion-safe:transition hover:bg-accent motion-safe:active:scale-[0.98]"
@@ -73,7 +75,7 @@ export default function ListingDetails({
               <MessageCircle size={18} /> Message seller
             </Link>
           )}
-          {canManage && (
+          {user && isLocal && (
             <>
               <Link
                 to={`/listing/${listing.id}/edit`}

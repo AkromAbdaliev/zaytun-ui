@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, Route, Routes, useLocation, useMatch, useNavigationType } from 'react-router'
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useMatch, useNavigationType } from 'react-router'
+import { useAuth } from './context/AuthContext'
 import CategoryGrid from './components/CategoryGrid'
 import Footer from './components/Footer'
 import Header from './components/Header'
@@ -42,7 +43,17 @@ function loadFavourites(): number[] {
   }
 }
 
+function RequireSession() {
+  const { user } = useAuth()
+  const { pathname, search, hash } = useLocation()
+
+  return user
+    ? <Outlet />
+    : <Navigate to="/login" replace state={{ returnTo: pathname + search + hash }} />
+}
+
 function App() {
+  const { user } = useAuth()
   const { state, localListings, retry, createListing, updateListing, deleteListing } = useListings()
   const inbox = useNotifications(state.status === 'ready' ? state.listings : [], localListings)
   const districts = state.status === 'ready'
@@ -125,7 +136,7 @@ function App() {
   return (
     <div className="pb-[calc(4rem+1px+env(safe-area-inset-bottom))] md:pb-0">
       <div className="max-md:sticky max-md:top-0 max-md:z-30 max-md:bg-background">
-        <Header unreadCount={inbox.unreadCount} />
+        <Header unreadCount={user ? inbox.unreadCount : 0} />
         {home && (
           <div ref={search} className="mx-auto max-w-7xl px-4 pt-4 md:px-6 md:pt-8">
             <SearchSection
@@ -160,61 +171,65 @@ function App() {
             )}
           />
           <Route
-            path="/sell"
-            element={state.status === 'ready' ? (
-              <ListingForm districts={districts} onSave={createListing} />
-            ) : (
-              <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
-            )}
-          />
-          <Route
-            path="/listing/:id/edit"
-            element={state.status === 'ready' ? (
-              <EditListing localListings={localListings} districts={districts} onUpdate={updateListing} />
-            ) : (
-              <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
-            )}
-          />
-          <Route
-            path="/messages/:id?"
-            element={state.status === 'ready' ? (
-              <Messages listings={state.listings.filter(item => !localListings.some(local => local.id === item.id))} />
-            ) : state.status === 'error' ? (
-              <section className="py-8 text-center">
-                <p role="alert">Couldn’t load the listings for your conversations.</p>
-                <button type="button" onClick={retry} className="mt-3 min-h-11 cursor-pointer text-primary underline">Try again</button>
-              </section>
-            ) : (
-              <p role="status" className="py-8 text-center text-muted">Loading conversations…</p>
-            )}
-          />
-          <Route
             path="/profile"
             element={
               <>
                 <Profile districts={districts} savedCount={favourites.length} />
-                <MyListings
-                  listings={localListings}
-                  favourites={favourites}
-                  onToggleFavourite={toggleFavourite}
-                  onDelete={handleDelete}
-                />
+                {user && (
+                  <MyListings
+                    listings={localListings}
+                    favourites={favourites}
+                    onToggleFavourite={toggleFavourite}
+                    onDelete={handleDelete}
+                  />
+                )}
               </>
             }
           />
-          <Route
-            path="/notifications"
-            element={state.status === 'ready' ? (
-              <Notifications {...inbox} />
-            ) : state.status === 'error' ? (
-              <section className="py-8 text-center">
-                <p role="alert">Couldn’t load notifications.</p>
-                <button type="button" onClick={retry} className="mt-3 min-h-11 cursor-pointer text-primary underline">Try again</button>
-              </section>
-            ) : (
-              <p role="status" className="py-8 text-center text-muted">Loading notifications…</p>
-            )}
-          />
+          <Route element={<RequireSession />}>
+            <Route
+              path="/sell"
+              element={state.status === 'ready' ? (
+                <ListingForm districts={districts} onSave={createListing} />
+              ) : (
+                <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
+              )}
+            />
+            <Route
+              path="/listing/:id/edit"
+              element={state.status === 'ready' ? (
+                <EditListing localListings={localListings} districts={districts} onUpdate={updateListing} />
+              ) : (
+                <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
+              )}
+            />
+            <Route
+              path="/messages/:id?"
+              element={state.status === 'ready' ? (
+                <Messages listings={state.listings.filter(item => !localListings.some(local => local.id === item.id))} />
+              ) : state.status === 'error' ? (
+                <section className="py-8 text-center">
+                  <p role="alert">Couldn’t load the listings for your conversations.</p>
+                  <button type="button" onClick={retry} className="mt-3 min-h-11 cursor-pointer text-primary underline">Try again</button>
+                </section>
+              ) : (
+                <p role="status" className="py-8 text-center text-muted">Loading conversations…</p>
+              )}
+            />
+            <Route
+              path="/notifications"
+              element={state.status === 'ready' ? (
+                <Notifications {...inbox} />
+              ) : state.status === 'error' ? (
+                <section className="py-8 text-center">
+                  <p role="alert">Couldn’t load notifications.</p>
+                  <button type="button" onClick={retry} className="mt-3 min-h-11 cursor-pointer text-primary underline">Try again</button>
+                </section>
+              ) : (
+                <p role="status" className="py-8 text-center text-muted">Loading notifications…</p>
+              )}
+            />
+          </Route>
           <Route path="*" element={<MessagePage title="Page not found" message="This page doesn’t exist." />} />
         </Routes>
       </main>

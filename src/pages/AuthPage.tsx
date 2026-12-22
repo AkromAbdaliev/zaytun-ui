@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 
 const field = 'min-h-12 w-full rounded-xl bg-background px-3 py-3 text-base font-normal ring-1 ring-primary/20 focus:outline-2 focus:outline-primary'
@@ -44,9 +44,13 @@ function PasswordField({ name, label, autoComplete }: PasswordFieldProps) {
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const login = mode === 'login'
   const { user, startDemoSession } = useAuth()
-  const navigate = useNavigate()
+  const { state } = useLocation()
+  const returnTo: unknown = state?.returnTo
+  const destination = typeof returnTo === 'string' && returnTo.startsWith('/') && !returnTo.startsWith('//') && !returnTo.includes('\\')
+    ? returnTo
+    : '/profile'
 
-  if (user) return <Navigate to="/profile" replace />
+  if (user) return <Navigate to={destination} replace />
 
   function validate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -66,7 +70,6 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       email: String(data.get('email')).trim(),
       username: String(data.get('username') ?? '').trim() || undefined,
     })
-    navigate('/profile', { replace: true })
   }
 
   return (
@@ -113,7 +116,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         </form>
         <p className="mt-5 text-center text-sm text-muted">
           {login ? 'New to Zaytun?' : 'Already have an account?'}{' '}
-          <Link to={login ? '/register' : '/login'} className="font-semibold text-primary hover:underline">
+          <Link to={login ? '/register' : '/login'} state={state} replace className="font-semibold text-primary hover:underline">
             {login ? 'Create an account' : 'Log in'}
           </Link>
         </p>
