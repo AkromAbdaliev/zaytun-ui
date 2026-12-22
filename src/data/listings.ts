@@ -1,75 +1,65 @@
-import { categories, type Category } from './categories'
+import { api } from './api'
+import { fetchCategories, type Category } from './categories'
 
-export interface Listing {
-  id: number
-  publishedAt: string
-  category: Category
+export interface NewListing {
+  category_id: number
   title: string
-  description?: string
+  description: string | null
   price: number
-  location: string
-  imageUrl: string
+  district: string
 }
 
-function isListing(value: unknown): value is Listing {
-  if (!value || typeof value !== 'object') return false
-  const item = value as Partial<Listing>
-  return Number.isSafeInteger(item.id)
-    && typeof item.title === 'string'
-    && (item.description === undefined || typeof item.description === 'string')
-    && typeof item.price === 'number' && Number.isFinite(item.price)
-    && typeof item.location === 'string'
-    && typeof item.imageUrl === 'string'
-    && typeof item.publishedAt === 'string' && !Number.isNaN(Date.parse(item.publishedAt))
-    && categories.some(category => category.name === item.category)
+interface ListingResponse extends Omit<NewListing, 'district'> {
+  id: number
+  user_id: number
+  district: string | null
+  created_at: string
+  image_url: string | null
+  is_active: boolean
 }
 
-export async function fetchListings(signal: AbortSignal): Promise<Listing[]> {
-  const response = await fetch('/listings.json', { signal })
-  if (!response.ok) throw new Error('Could not load listings')
+export const placeholder = '/listings/placeholder.svg'
 
-  const data: unknown = await response.json()
-  if (!Array.isArray(data) || !data.every(isListing)) {
-    throw new Error('Invalid listing data')
-  }
-  return data
-}
-
-export type NewListing = Omit<Listing, 'id' | 'publishedAt'>
-
-export function loadLocalListings(localKey: string): Listing[] {
-  try {
-    const data: unknown = JSON.parse(localStorage.getItem(localKey) ?? '[]')
-    return Array.isArray(data) ? data.filter(isListing) : []
-  } catch {
-    return []
+function listingFromResponse(item: ListingResponse, categories: Category[]) {
+  return {
+    id: item.id,
+    ownerId: item.user_id,
+    active: item.is_active,
+    publishedAt: item.created_at,
+    category: categories.find(category => category.id === item.category_id)?.name ?? 'Other',
+    categoryId: item.category_id,
+    title: item.title,
+    description: item.description ?? '',
+    price: item.price,
+    location: item.district ?? '',
+    imageUrl: item.image_url ? '/api' + item.image_url : placeholder,
   }
 }
 
-export function saveLocalListing(localKey: string, input: NewListing): Listing {
-  const previous = loadLocalListings(localKey)
-  const id = Math.max(Date.now(), ...previous.map(item => item.id + 1))
-  const listing = { ...input, id, publishedAt: new Date().toISOString() }
-  localStorage.setItem(localKey, JSON.stringify([listing, ...previous]))
-  return listing
+export type Listing = ReturnType<typeof listingFromResponse>
+
+export async function fetchListings(signal: AbortSignal, signedIn: boolean) {
+  async function rows(path: string): Promise<ListingResponse[]> {
+    const response = await api(path, { signal })
+    return response.json()
+  }
+
+  const [categories, active, mine] = await Promise.all([
+    fetchCategories(signal),
+    rows('/listing'),
+    signedIn ? rows('/listing/mine') : [],
+  ])
+  const unique = new Map([...active, ...mine].map(row => [row.id, row]))
+  const listings = Array.from(unique.values(), row => listingFromResponse(row, categories))
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+  return { categories, listings }
 }
 
-export function updateLocalListing(localKey: string, id: number, input: NewListing): Listing {
-  const previous = loadLocalListings(localKey)
-  const original = previous.find(item => item.id === id)
-  if (!original) throw new Error('Local listing no longer available')
-
-  const updated = { ...input, id, publishedAt: original.publishedAt }
-  const listings = previous.map(item => item.id === id ? updated : item)
-  localStorage.setItem(localKey, JSON.stringify(listings))
-  return updated
-}
-
-export function deleteLocalListing(localKey: string, id: number): Listing[] {
-  const previous = loadLocalListings(localKey)
-  const remaining = previous.filter(item => item.id !== id)
-  if (remaining.length === previous.length) throw new Error('Local listing no longer available')
-
-  localStorage.setItem(localKey, JSON.stringify(remaining))
-  return remaining
+export async function saveListing(input: NewListing, categories: Category[], id?: number) {
+  const response = await api(id ? '/listing/' + id : '/listing', {
+    method: id ? 'PUT' : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  return listingFromResponse(await response.json(), categories)
 }

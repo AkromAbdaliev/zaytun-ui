@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Category } from '../data/categories'
+import { Link } from 'react-router'
 import type { Listing } from '../data/listings'
 import ListingCard from './ListingCard'
 import ListingControls, { type PriceRange, type SortOrder } from './ListingControls'
@@ -13,7 +13,7 @@ interface ListingGridProps {
   price: PriceRange
   onPriceChange: (price: PriceRange) => void
   district: string
-  category: Category | null
+  category: string | null
   searchTerm: string
   savedOnly: boolean
   favourites: number[]
@@ -86,7 +86,9 @@ export default function ListingGrid({
 
       {visibleListings.length === 0 && (
         <p className="text-muted">
-          {savedOnly ? 'Tap the heart on a listing to save it here.' : 'No listings found. Try changing your filters or search.'}
+          {savedOnly ? 'Tap the heart on a listing to save it here.' : listings.length === 0 ? (
+            <>No listings yet. <Link to="/sell" className="font-medium text-primary underline">Sell the first item</Link></>
+          ) : 'No listings found. Try changing your filters or search.'}
         </p>
       )}
 

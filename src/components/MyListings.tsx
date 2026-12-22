@@ -8,7 +8,7 @@ interface MyListingsProps {
   listings: Listing[]
   favourites: number[]
   onToggleFavourite: (id: number) => void
-  onDelete: (id: number) => void
+  onDelete: (id: number) => Promise<void>
 }
 
 export default function MyListings({ listings, favourites, onToggleFavourite, onDelete }: MyListingsProps) {
@@ -26,7 +26,7 @@ export default function MyListings({ listings, favourites, onToggleFavourite, on
         <div className="rounded-2xl border border-gray-200 bg-surface px-4 py-10 text-center">
           <PackageOpen size={36} className="mx-auto mb-3 text-primary" />
           <p className="font-semibold">No listings yet</p>
-          <p className="mt-1 text-sm text-muted">Items you list in this browser will appear here.</p>
+          <p className="mt-1 text-sm text-muted">Items you publish will appear here.</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

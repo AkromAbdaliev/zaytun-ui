@@ -48,7 +48,7 @@ export default function ListingCard({
         <p className="mt-2 flex flex-col gap-1 text-xs text-muted md:flex-row md:flex-wrap md:items-center md:gap-2 md:text-sm">
           <span className="flex items-center gap-1">
             <MapPin size={16} />
-            {location}
+            {location || 'Tashkent'}
           </span>
           <span aria-hidden="true" className="hidden md:inline">·</span>
           <PublishedTime publishedAt={publishedAt} />

@@ -1,61 +1,62 @@
-import { useAuth } from '../context/AuthContext'
 import { useEffect, useState } from 'react'
-import {
-  deleteLocalListing, fetchListings, loadLocalListings, saveLocalListing, updateLocalListing,
-  type Listing, type NewListing,
-} from '../data/listings'
+import { useAuth } from '../context/AuthContext'
+import { api } from '../data/api'
+import type { Category } from '../data/categories'
+import { fetchListings, saveListing, placeholder, type Listing, type NewListing } from '../data/listings'
 
 type ListingState =
   | { status: 'loading' | 'error' }
-  | { status: 'ready'; listings: Listing[] }
+  | { status: 'ready'; listings: Listing[]; categories: Category[] }
 
 export function useListings() {
   const { user } = useAuth()
-  const localKey = `zaytun.listings.${user?.id ?? 'guest'}`
-  const [localListings, setLocalListings] = useState(() => loadLocalListings(localKey))
   const [state, setState] = useState<ListingState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const signedIn = !!user
 
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
-
-    fetchListings(signal)
-      .then(listings => {
-        if (!signal.aborted) setState({ status: 'ready', listings })
+    fetchListings(signal, signedIn)
+      .then(data => {
+        if (!signal.aborted) setState({ status: 'ready', ...data })
       })
       .catch(() => {
         if (!signal.aborted) setState({ status: 'error' })
       })
-
     return () => controller.abort()
-  }, [attempt])
+  }, [attempt, signedIn])
 
   function retry() {
     setState({ status: 'loading' })
     setAttempt(count => count + 1)
   }
 
-  function createListing(input: NewListing) {
-    const listing = saveLocalListing(localKey, input)
-    setLocalListings(current => [listing, ...current])
-    return listing.id
+  function changeListings(change: (listings: Listing[]) => Listing[]) {
+    setState(current => current.status === 'ready'
+      ? { ...current, listings: change(current.listings) }
+      : current)
   }
 
-  function updateListing(id: number, input: NewListing) {
-    const updated = updateLocalListing(localKey, id, input)
-    setLocalListings(current => current.map(item => item.id === id ? updated : item))
-    return id
+  async function save(input: NewListing, id?: number) {
+    if (state.status !== 'ready') throw new Error('Listings unavailable')
+    const saved = await saveListing(input, state.categories, id)
+    changeListings(items => id ? items.map(item => item.id === id ? saved : item) : [saved, ...items])
+    return saved.id
   }
 
-  function deleteListing(id: number) {
-    const remaining = deleteLocalListing(localKey, id)
-    setLocalListings(remaining)
+  async function savePhoto(id: number, photo: Blob | null) {
+    const path = '/listing/' + id + '/image'
+    await api(path, photo ? { method: 'PUT', body: photo } : { method: 'DELETE' })
+    const imageUrl = photo ? '/api' + path + '?v=' + Date.now() : placeholder
+    changeListings(items => items.map(item => item.id === id ? { ...item, imageUrl } : item))
   }
 
-  const combined: ListingState = state.status === 'ready'
-    ? { status: 'ready', listings: [...localListings, ...state.listings] }
-    : state
+  async function deleteListing(id: number) {
+    await api('/listing/' + id, { method: 'DELETE' })
+    changeListings(items => items.filter(item => item.id !== id))
+  }
 
-  return { state: combined, localListings, retry, createListing, updateListing, deleteListing }
+  const mine = state.status === 'ready' ? state.listings.filter(item => item.ownerId === user?.id) : []
+  return { state, mine, retry, save, savePhoto, deleteListing }
 }

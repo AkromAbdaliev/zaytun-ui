@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { LayoutGrid } from 'lucide-react'
-import { categories, type Category } from '../data/categories'
+import { categoryStyle, type Category } from '../data/categories'
 
 interface CategoryGridProps {
-  selected: Category | null
-  onSelect: (category: Category | null) => void
+  categories: Category[]
+  selected: string | null
+  onSelect: (category: string | null) => void
 }
 
 const tile = 'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl bg-surface py-4 text-xs font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary md:py-6 md:text-base'
 
-export default function CategoryGrid({ selected, onSelect }: CategoryGridProps) {
+export default function CategoryGrid({ categories, selected, onSelect }: CategoryGridProps) {
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -19,16 +20,15 @@ export default function CategoryGrid({ selected, onSelect }: CategoryGridProps) 
       </h2>
 
       <div className="grid grid-cols-4 gap-2 md:gap-4">
-        {categories.map(category => {
-          const { name, icon: Icon } = category
-          const shortName = 'shortName' in category ? category.shortName : null
+        {categories.map(({ name }, index) => {
+          const { icon: Icon, shortName } = categoryStyle(name)
           return (
             <button
               key={name}
               type="button"
               aria-pressed={selected === name}
               onClick={() => onSelect(selected === name ? null : name)}
-              className={`${tile} aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-primary ${!shortName && !expanded ? 'max-md:hidden' : ''}`}
+              className={`${tile} aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-primary ${index >= 3 && !expanded ? 'max-md:hidden' : ''}`}
             >
               <Icon className="size-5 text-primary md:size-7" />
               <span className="md:hidden">{shortName ?? name}</span>
@@ -37,7 +37,7 @@ export default function CategoryGrid({ selected, onSelect }: CategoryGridProps) 
           )
         })}
 
-        <button
+        {categories.length > 3 && <button
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
@@ -45,7 +45,7 @@ export default function CategoryGrid({ selected, onSelect }: CategoryGridProps) 
         >
           <LayoutGrid className="size-5 text-primary" />
           {expanded ? 'Less' : 'More'}
-        </button>
+        </button>}
         <button
           type="button"
           onClick={() => onSelect(null)}

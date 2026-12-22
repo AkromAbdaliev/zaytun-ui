@@ -74,7 +74,7 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 text-sm">
-        <p className="text-muted">Listings are still saved only in this browser.</p>
+        <p className="text-muted">Your published listings are visible to everyone.</p>
         {user ? (
           <button
             type="button"
@@ -108,7 +108,7 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
         <div className="p-5 md:p-6">
           <h2 id="logout-title" className="text-xl font-semibold">Log out?</h2>
           <p id="logout-description" className="mt-2 text-sm leading-6">
-            You’ll return to guest mode. Your listings and saved items will stay in this browser.
+            You’ll return to guest mode. Your published listings will stay online.
           </p>
           {error && <p role="alert" className="text-red-700">{error}</p>}
           <div className="sell-actions mt-5">

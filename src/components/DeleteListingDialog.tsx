@@ -4,19 +4,23 @@ import type { Listing } from '../data/listings'
 
 interface DeleteListingDialogProps {
   listing: Listing
-  onDelete: (id: number) => void
+  onDelete: (id: number) => Promise<void>
 }
 
 export default function DeleteListingDialog({ listing, onDelete }: DeleteListingDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [failed, setFailed] = useState(false)
+  const [pending, setPending] = useState(false)
   const titleId = useId()
   const descriptionId = useId()
 
-  function confirmDelete() {
+  async function confirmDelete() {
+    if (pending) return
+    setPending(true)
     try {
-      onDelete(listing.id)
+      await onDelete(listing.id)
     } catch {
+      setPending(false)
       setFailed(true)
       return
     }
@@ -50,7 +54,7 @@ export default function DeleteListingDialog({ listing, onDelete }: DeleteListing
         <div className="p-5 md:p-6">
           <h2 id={titleId} className="text-xl font-semibold">Delete listing?</h2>
           <p id={descriptionId} className="mt-2 wrap-anywhere text-sm leading-6">
-            “{listing.title}” will be removed from this browser and your favourites. This can’t be undone.
+            “{listing.title}” and its conversations will be permanently deleted. This can’t be undone.
           </p>
           {failed && (
             <p role="alert" className="mt-3 text-sm text-red-700">
@@ -67,10 +71,11 @@ export default function DeleteListingDialog({ listing, onDelete }: DeleteListing
             </button>
             <button
               type="button"
+              disabled={pending}
               onClick={confirmDelete}
               className="min-h-12 flex-1 cursor-pointer rounded-xl bg-red-700 px-4 font-medium text-white motion-safe:transition hover:bg-red-800 motion-safe:active:scale-95"
             >
-              Delete
+              {pending ? 'Deleting…' : 'Delete'}
             </button>
           </div>
         </div>

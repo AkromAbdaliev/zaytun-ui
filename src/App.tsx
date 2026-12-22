@@ -10,7 +10,7 @@ import ListingStatus from './components/ListingStatus'
 import MobileNav from './components/MobileNav'
 import MyListings from './components/MyListings'
 import SearchSection from './components/SearchSection'
-import type { Category } from './data/categories'
+import { tashkentDistricts } from './data/categories'
 import { useNotifications } from './hooks/useNotifications'
 import { useListings } from './hooks/useListings'
 import ListingForm from './components/ListingForm'
@@ -52,11 +52,10 @@ function RequireSession() {
 
 function App() {
   const { user } = useAuth()
-  const { state, localListings, retry, createListing, updateListing, deleteListing } = useListings()
-  const inbox = useNotifications(state.status === 'ready' ? state.listings : [], localListings)
-  const districts = state.status === 'ready'
-    ? [...new Set(state.listings.map(listing => listing.location))].sort()
-    : []
+  const { state, mine, retry, save, savePhoto, deleteListing } = useListings()
+  const listings = state.status === 'ready' ? state.listings : []
+  const inbox = useNotifications(listings, mine)
+  const districts = [...new Set([...tashkentDistricts, ...listings.map(item => item.location).filter(Boolean)])].sort()
   const home = useMatch('/')
   const location = useLocation()
   const navigate = useNavigate()
@@ -65,12 +64,12 @@ function App() {
   const search = useRef<HTMLDivElement>(null)
   const previousPath = useRef(location.pathname)
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState<Category | null>(null)
+  const [category, setCategory] = useState<string | null>(null)
   const [district, setDistrict] = useState('')
   const [price, setPrice] = useState<PriceRange>({})
   const [sort, setSort] = useState<SortOrder>('default')
   const searchTerm = query.trim().toLowerCase()
-  const favouritesKey = `zaytun.favourites.${user?.id ?? 'guest'}`
+  const favouritesKey = `zaytun.api.favourites.${user?.id ?? 'guest'}`
   const [storedFavourites, setFavourites] = useState(() => loadFavourites(favouritesKey))
   const favourites = user ? storedFavourites : []
 
@@ -113,15 +112,15 @@ function App() {
     )
   }
 
-  function handleDelete(id: number) {
-    deleteListing(id)
+  async function handleDelete(id: number) {
+    await deleteListing(id)
     setFavourites(ids => ids.filter(itemId => itemId !== id))
   }
 
   function renderListings(savedOnly: boolean) {
     return state.status === 'ready' ? (
       <ListingGrid
-        listings={state.listings}
+        listings={listings.filter(item => item.active)}
         key={`${category}:${district}:${searchTerm}`}
         district={district}
         sort={sort}
@@ -156,7 +155,7 @@ function App() {
         )}
       </div>
       <main ref={main} className={`mx-auto flow-root min-h-[65dvh] max-w-7xl px-4 pb-4 md:px-6 md:pb-8 ${home ? "" : "pt-4 md:pt-8"}`}>
-        {home && <CategoryGrid selected={category} onSelect={setCategory} />}
+        {home && state.status === 'ready' && <CategoryGrid categories={state.categories} selected={category} onSelect={setCategory} />}
         <Routes>
           <Route path="/" element={renderListings(false)} />
           <Route path="/login" element={<AuthPage key="login" mode="login" />} />
@@ -166,7 +165,6 @@ function App() {
             element={state.status === 'ready' ? (
               <ListingDetails
                 onDelete={handleDelete}
-                localListings={localListings}
                 listings={state.listings}
                 favourites={favourites}
                 onToggleFavourite={toggleFavourite}
@@ -180,9 +178,10 @@ function App() {
             element={
               <>
                 <Profile districts={districts} savedCount={favourites.length} />
-                {user && (
+                {user && state.status !== 'ready' && <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />}
+                {user && state.status === 'ready' && (
                   <MyListings
-                    listings={localListings}
+                    listings={mine}
                     favourites={favourites}
                     onToggleFavourite={toggleFavourite}
                     onDelete={handleDelete}
@@ -196,7 +195,7 @@ function App() {
             <Route
               path="/sell"
               element={state.status === 'ready' ? (
-                <ListingForm districts={districts} onSave={createListing} />
+                <ListingForm districts={districts} categories={state.categories} onSave={save} onPhoto={savePhoto} />
               ) : (
                 <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
               )}
@@ -204,7 +203,7 @@ function App() {
             <Route
               path="/listing/:id/edit"
               element={state.status === 'ready' ? (
-                <EditListing localListings={localListings} districts={districts} onUpdate={updateListing} />
+                <EditListing mine={mine} districts={districts} categories={state.categories} onSave={save} onPhoto={savePhoto} />
               ) : (
                 <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
               )}
@@ -212,7 +211,7 @@ function App() {
             <Route
               path="/messages/:id?"
               element={state.status === 'ready' ? (
-                <Messages listings={state.listings.filter(item => !localListings.some(local => local.id === item.id))} />
+                <Messages listings={state.listings.filter(item => item.ownerId !== user?.id)} />
               ) : state.status === 'error' ? (
                 <section className="py-8 text-center">
                   <p role="alert">Couldn’t load the listings for your conversations.</p>
