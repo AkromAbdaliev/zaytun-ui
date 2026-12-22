@@ -19,7 +19,7 @@ export default function SearchSection() {
         <input
           type="search"
           aria-label="Search listings"
-          placeholder="What are you looking for?"
+          placeholder="Search items..."
           className="min-w-0 flex-1 p-2 outline-none"
         />
 
