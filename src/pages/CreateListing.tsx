@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Camera, X } from 'lucide-react'
+import { Camera, ChevronDown, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { categories } from '../data/categories'
 import type { NewListing } from '../data/listings'
@@ -10,7 +10,6 @@ interface CreateListingProps {
   onCreate: (listing: NewListing) => number
 }
 
-const choice = 'flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-primary/20 px-3 text-primary motion-safe:transition hover:border-primary focus-within:outline-2 has-checked:border-primary has-checked:bg-accent'
 const field = 'mt-2 min-h-12 w-full rounded-xl bg-background px-3 py-3 text-base font-normal ring-1 ring-primary/20 focus:outline-primary'
 
 // Keep a small copy so a phone photo doesn't exhaust browser storage.
@@ -110,29 +109,28 @@ export default function CreateListing({ districts, onCreate }: CreateListingProp
           Title
           <input name="title" required placeholder="e.g. City bicycle" className={field} />
         </label>
-        <fieldset>
-          <legend className="mb-2">Category</legend>
-          <div className="flex flex-wrap gap-2">
-            {categories.map(({ name, icon: Icon }) => (
-              <label key={name} className={choice}>
-                <input type="radio" name="category" value={name} required className="sr-only" />
-                <Icon size={17} />
-                {name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend className="mb-2">Tashkent district</legend>
-          <div className="flex flex-wrap gap-2">
-            {districts.map(name => (
-              <label key={name} className={choice}>
-                <input type="radio" name="district" value={name} required className="sr-only" />
-                {name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <label className="min-w-0">
+            Category
+            <span className="relative block mt-2">
+              <select className="sell-select" name="category" required defaultValue="">
+                <option disabled value="">Choose a category</option>
+                {categories.map(({ name }) => <option key={name} value={name}>{name}</option>)}
+              </select>
+              <ChevronDown aria-hidden="true" size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-primary" />
+            </span>
+          </label>
+          <label className="min-w-0">
+            Tashkent district
+            <span className="relative block mt-2">
+              <select className="sell-select" name="district" required defaultValue="">
+                <option disabled value="">Choose a district</option>
+                {districts.map(name => <option key={name} value={name}>{name}</option>)}
+              </select>
+              <ChevronDown aria-hidden="true" size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-primary" />
+            </span>
+          </label>
+        </div>
         <label className="block">
           Price (UZS)
           <input name="price" inputMode="numeric" required placeholder="0" className={field}

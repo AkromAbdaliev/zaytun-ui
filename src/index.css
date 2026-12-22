@@ -74,3 +74,32 @@
     @apply inline-flex min-h-12 items-center justify-center rounded-xl px-6 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:transition motion-safe:active:scale-[0.98];
   }
 }
+
+@layer components {
+  .sell-select {
+    @apply min-h-12 w-full cursor-pointer appearance-none rounded-xl bg-background py-3 pr-10 pl-3 text-base font-normal text-heading ring-1 ring-primary/20 invalid:text-muted hover:ring-primary/50 focus-visible:outline-2 focus-visible:outline-primary motion-safe:transition;
+  }
+
+  @supports (appearance: base-select) {
+    .sell-select,
+    .sell-select::picker(select) {
+      appearance: base-select;
+    }
+
+    .sell-select::picker-icon {
+      display: none;
+    }
+
+    .sell-select::picker(select) {
+      @apply my-1 max-h-[min(20rem,50dvh)] overflow-y-auto overscroll-contain rounded-xl border border-primary/15 bg-surface p-1 shadow-lg;
+    }
+
+    .sell-select option {
+      @apply min-h-11 cursor-pointer rounded-lg px-3 text-heading motion-safe:transition-colors hover:bg-background focus-visible:bg-background checked:bg-accent checked:text-primary;
+    }
+
+    .sell-select option:disabled {
+      display: none;
+    }
+  }
+}
