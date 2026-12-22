@@ -10,6 +10,13 @@
 - Reuse existing components where appropriate.
 - Follow modern React best practices.
 
+## Motion and transitions
+
+- Keep interactions smooth and consistent on mobile and desktop. Use the location dialog in `src/index.css` as the reference for easing and timing.
+- Let dialogs slide up from the bottom and fade out gently. Use subtle feedback for buttons and selections.
+- Keep the page scrollbar and layout stable when overlays open and close.
+- Respect `prefers-reduced-motion` and keep controls responsive during transitions.
+
 ## Communication
 
 - Explain unfamiliar React concepts introduced by the implementation.
