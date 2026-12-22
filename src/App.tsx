@@ -13,6 +13,7 @@ import { useListings } from './hooks/useListings'
 import ListingForm from './components/ListingForm'
 import EditListing from './pages/EditListing'
 import ListingDetails from './pages/ListingDetails'
+import Profile from './pages/Profile'
 
 function MessagePage({ title, message }: { title: string; message: string }) {
   return (
@@ -149,7 +150,7 @@ function App() {
             )}
           />
           <Route path="/messages" element={<MessagePage title="Chat" message="You have no messages yet." />} />
-          <Route path="/profile" element={<MessagePage title="Profile" message="Profile settings are not available yet." />} />
+          <Route path="/profile" element={<Profile districts={districts} savedCount={favourites.length} />} />
           <Route path="/notifications" element={<MessagePage title="Notifications" message="You have no notifications yet." />} />
           <Route path="*" element={<MessagePage title="Page not found" message="This page doesn’t exist." />} />
         </Routes>

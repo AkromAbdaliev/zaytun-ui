@@ -3,7 +3,7 @@ import { useState } from 'react'
 const topics = [
   { title: 'About', text: 'Zaytun is a marketplace demo for discovering new and pre-loved items around Tashkent.' },
   { title: 'Help', text: 'Select the heart on a listing to save it. Select it again to remove it from your favourites.' },
-  { title: 'Privacy', text: 'This demo saves your listings, photos and favourite listing IDs in this browser when storage is available. Clear site data to remove them.' },
+  { title: 'Privacy', text: 'This demo saves your profile, listings, photos and favourite listing IDs in this browser when storage is available. Clear site data to remove them.' },
   { title: 'Terms', text: 'The listings and prices are examples. Items shown here are unavailable for purchase.' },
 ]
 
