@@ -2,17 +2,17 @@ import { ChevronDown, MapPin, Search } from 'lucide-react'
 
 export default function SearchSection() {
   return (
-    <section className="rounded-2xl bg-accent p-4 md:p-8">
+    <section className="md:rounded-2xl md:bg-accent md:p-8">
 
-      <h1 className="text-2xl font-bold text-heading sm:text-3xl md:text-4xl">
+      <h1 className="sr-only font-bold text-heading md:not-sr-only md:text-4xl">
         Find something great.
       </h1>
 
-      <p className="mt-2 text-sm text-primary md:text-base">
+      <p className="mt-2 hidden text-primary md:block">
         Discover new and pre-loved items around you.
       </p>
 
-      <form className="mt-4 flex items-center gap-2 rounded-xl bg-surface p-2 focus-within:ring-2 focus-within:ring-primary md:mt-6 md:gap-3">
+      <form className="flex items-center gap-2 rounded-xl bg-surface p-2 focus-within:ring-2 focus-within:ring-primary md:mt-6 md:gap-3">
 
         <Search className="ml-2 hidden text-muted md:block" size={22} />
 
@@ -36,7 +36,7 @@ export default function SearchSection() {
 
       <button
         type="button"
-        className="mt-4 flex cursor-pointer items-center gap-2 text-sm text-primary"
+        className="mt-2 flex min-h-10 cursor-pointer md:mt-4 md:min-h-0 items-center gap-2 text-sm text-primary"
       >
         <MapPin size={18} />
         Tashkent, Uzbekistan

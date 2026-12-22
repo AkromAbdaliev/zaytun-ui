@@ -1,20 +1,63 @@
+import { useState } from 'react'
 import CategoryGrid from './components/CategoryGrid'
 import Footer from './components/Footer'
 import Header from './components/Header'
 import ListingGrid from './components/ListingGrid'
+import MobileNav, { type Page } from './components/MobileNav'
 import SearchSection from './components/SearchSection'
 
+const messages = {
+  Sell: 'Creating listings is not available yet.',
+  Chat: 'You have no messages yet.',
+  Profile: 'Profile settings are not available yet.',
+  Notifications: 'You have no notifications yet.',
+}
+
 function App() {
+  const [page, setPage] = useState<Page>('Home')
+  const [favourites, setFavourites] = useState<number[]>([])
+
+  function navigate(nextPage: Page) {
+    setPage(nextPage)
+    window.scrollTo(0, 0)
+  }
+
+  function toggleFavourite(id: number) {
+    setFavourites(ids => ids.includes(id)
+      ? ids.filter(itemId => itemId !== id)
+      : [...ids, id]
+    )
+  }
+
   return (
-    <>
-      <Header />
-      <main className="mx-auto max-w-7xl px-4 py-4 md:px-6 md:py-8">
-        <SearchSection />
-        <CategoryGrid />
-        <ListingGrid />
+    <div className="pb-[calc(4rem+1px+env(safe-area-inset-bottom))] md:pb-0">
+      <Header onNavigate={navigate} />
+      <main className="mx-auto min-h-[65dvh] max-w-7xl px-4 py-4 md:px-6 md:py-8">
+        {page === 'Home' && (
+          <>
+            <SearchSection />
+            <CategoryGrid />
+          </>
+        )}
+        {page === 'Home' || page === 'Saved' ? (
+          <ListingGrid
+            savedOnly={page === 'Saved'}
+            favourites={favourites}
+            onToggleFavourite={toggleFavourite}
+          />
+        ) : (
+          <section className="py-8 text-center">
+            <h1 className="text-2xl font-semibold">{page}</h1>
+            <p className="mt-2 text-muted">{messages[page]}</p>
+            <button className="mt-4 cursor-pointer text-primary underline" onClick={() => navigate('Home')}>
+              Back to home
+            </button>
+          </section>
+        )}
       </main>
       <Footer />
-    </>
+      <MobileNav activePage={page} onNavigate={navigate} />
+    </div>
   )
 }
 
