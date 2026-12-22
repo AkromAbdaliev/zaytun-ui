@@ -28,8 +28,17 @@ export default function SearchSection({
         onSubmit={event => {
           event.preventDefault()
           const heading = document.getElementById('listings-heading')
-          heading?.focus({ preventScroll: true })
-          heading?.scrollIntoView()
+          if (!heading) return
+
+          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          heading.focus({ preventScroll: true })
+          heading.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' })
+          if (!reducedMotion) {
+            heading.closest('section')?.animate(
+              [{ opacity: 0.6, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+              { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+            )
+          }
         }}
         className="flex items-center gap-2 rounded-xl bg-surface p-2 focus-within:ring-2 focus-within:ring-primary md:mt-6 md:gap-3"
       >
@@ -48,7 +57,7 @@ export default function SearchSection({
         <button
           type="submit"
           aria-label="Search"
-          className="cursor-pointer rounded-lg bg-primary p-3 font-medium text-white md:px-6"
+          className="cursor-pointer rounded-lg bg-primary p-3 font-medium text-white motion-safe:transition hover:bg-primary/90 motion-safe:active:scale-95 md:px-6"
         >
           <Search className="md:hidden" size={20} />
           <span className="hidden md:inline">Search</span>
