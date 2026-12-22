@@ -1,3 +1,4 @@
+import type { Favourites } from '../hooks/useFavourites'
 import { ArrowLeft, Heart, MapPin, MessageCircle, Pencil } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
@@ -7,13 +8,12 @@ import type { Listing } from '../data/listings'
 
 interface ListingDetailsProps {
   listings: Listing[]
-  favourites: number[]
+  favourites: Favourites
   onDelete: (id: number) => Promise<void>
-  onToggleFavourite: (id: number) => void
 }
 
 export default function ListingDetails({
-  listings, favourites, onToggleFavourite, onDelete,
+  listings, favourites, onDelete,
 }: ListingDetailsProps) {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -30,7 +30,7 @@ export default function ListingDetails({
   }
 
   const isOwner = listing.ownerId === user?.id
-  const saved = favourites.includes(listing.id)
+  const saved = favourites.ids.has(listing.id)
 
   return (
     <article>
@@ -60,7 +60,8 @@ export default function ListingDetails({
           <button
             type="button"
             aria-pressed={saved}
-            onClick={() => onToggleFavourite(listing.id)}
+            disabled={favourites.disabled(listing.id)}
+            onClick={() => favourites.toggle(listing.id)}
             className="mt-auto flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 font-medium text-white motion-safe:transition hover:bg-primary/90 motion-safe:active:scale-[0.98] aria-pressed:bg-accent aria-pressed:text-primary"
           >
             <Heart size={20} fill={saved ? 'currentColor' : 'none'} />

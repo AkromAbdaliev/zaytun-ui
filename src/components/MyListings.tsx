@@ -1,3 +1,4 @@
+import type { Favourites } from '../hooks/useFavourites'
 import { PackageOpen, Pencil, Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import type { Listing } from '../data/listings'
@@ -6,12 +7,11 @@ import ListingCard from './ListingCard'
 
 interface MyListingsProps {
   listings: Listing[]
-  favourites: number[]
-  onToggleFavourite: (id: number) => void
+  favourites: Favourites
   onDelete: (id: number) => Promise<void>
 }
 
-export default function MyListings({ listings, favourites, onToggleFavourite, onDelete }: MyListingsProps) {
+export default function MyListings({ listings, favourites, onDelete }: MyListingsProps) {
   return (
     <section aria-labelledby="my-listings-heading" className="mt-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -34,8 +34,7 @@ export default function MyListings({ listings, favourites, onToggleFavourite, on
             <ListingCard
               key={listing.id}
               {...listing}
-              isFavourite={favourites.includes(listing.id)}
-              onToggleFavourite={() => onToggleFavourite(listing.id)}
+              favourites={favourites}
             >
               <div className="grid grid-cols-2 gap-1">
                 <Link

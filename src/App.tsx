@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createPath, Link, Navigate, Outlet, Route, Routes, useLocation, useMatch, useNavigate, useNavigationType } from 'react-router'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { createPath, Link, Navigate, Outlet, Route, Routes, useLocation, useMatch, useNavigationType } from 'react-router'
 import { useAuth } from './context/AuthContext'
 import CategoryGrid from './components/CategoryGrid'
 import Footer from './components/Footer'
@@ -12,6 +12,7 @@ import MyListings from './components/MyListings'
 import SearchSection from './components/SearchSection'
 import { tashkentDistricts } from './data/categories'
 import { useNotifications } from './hooks/useNotifications'
+import { useFavourites } from './hooks/useFavourites'
 import { useListings } from './hooks/useListings'
 import ListingForm from './components/ListingForm'
 import EditListing from './pages/EditListing'
@@ -31,16 +32,6 @@ function MessagePage({ title, message }: { title: string; message: string }) {
   )
 }
 
-function loadFavourites(favouritesKey: string): number[] {
-  try {
-    const ids: unknown = JSON.parse(localStorage.getItem(favouritesKey) ?? '[]')
-    if (!Array.isArray(ids)) return []
-    return ids.filter((id: unknown): id is number => Number.isSafeInteger(id))
-  } catch {
-    return []
-  }
-}
-
 function RequireSession() {
   const { user } = useAuth()
   const location = useLocation()
@@ -58,7 +49,7 @@ function App() {
   const districts = [...new Set([...tashkentDistricts, ...listings.map(item => item.location).filter(Boolean)])].sort()
   const home = useMatch('/')
   const location = useLocation()
-  const navigate = useNavigate()
+  const favourites = useFavourites()
   const navigationType = useNavigationType()
   const main = useRef<HTMLElement>(null)
   const search = useRef<HTMLDivElement>(null)
@@ -69,18 +60,6 @@ function App() {
   const [price, setPrice] = useState<PriceRange>({})
   const [sort, setSort] = useState<SortOrder>('default')
   const searchTerm = query.trim().toLowerCase()
-  const favouritesKey = `zaytun.api.favourites.${user?.id ?? 'guest'}`
-  const [storedFavourites, setFavourites] = useState(() => loadFavourites(favouritesKey))
-  const favourites = user ? storedFavourites : []
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(favouritesKey, JSON.stringify(storedFavourites))
-    } catch {
-      // Keep favourites in React state if browser storage is blocked or full.
-    }
-  }, [storedFavourites, favouritesKey])
-
   useLayoutEffect(() => {
     if (navigationType !== 'POP') window.scrollTo(0, 0)
   }, [location, navigationType])
@@ -100,24 +79,15 @@ function App() {
     return () => animations.forEach(animation => animation?.cancel())
   }, [location.pathname])
 
-  function toggleFavourite(id: number) {
-    if (!user) {
-      navigate('/login', { state: { returnTo: createPath(location) } })
-      return
-    }
-
-    setFavourites(ids => ids.includes(id)
-      ? ids.filter(itemId => itemId !== id)
-      : [...ids, id]
-    )
-  }
-
   async function handleDelete(id: number) {
     await deleteListing(id)
-    setFavourites(ids => ids.filter(itemId => itemId !== id))
+    favourites.forget(id)
   }
 
   function renderListings(savedOnly: boolean) {
+    if (savedOnly && favourites.loading) {
+      return favourites.error ? null : <ListingStatus status="loading" savedOnly onRetry={favourites.retry} />
+    }
     return state.status === 'ready' ? (
       <ListingGrid
         listings={listings.filter(item => item.active)}
@@ -131,7 +101,6 @@ function App() {
         searchTerm={searchTerm}
         savedOnly={savedOnly}
         favourites={favourites}
-        onToggleFavourite={toggleFavourite}
       />
     ) : (
       <ListingStatus status={state.status} savedOnly={savedOnly} onRetry={retry} />
@@ -156,6 +125,14 @@ function App() {
       </div>
       <main ref={main} className={`mx-auto flow-root min-h-[65dvh] max-w-7xl px-4 pb-4 md:px-6 md:pb-8 ${home ? "" : "pt-4 md:pt-8"}`}>
         {home && state.status === 'ready' && <CategoryGrid categories={state.categories} selected={category} onSelect={setCategory} />}
+        {favourites.error && (
+          <div role="alert" className="my-3 flex items-center gap-3 text-sm text-red-700">
+            {favourites.error}
+            <button type="button" onClick={favourites.retry} className="min-h-11 cursor-pointer underline">
+              Reload favourites
+            </button>
+          </div>
+        )}
         <Routes>
           <Route path="/" element={renderListings(false)} />
           <Route path="/login" element={<AuthPage key="login" mode="login" />} />
@@ -167,7 +144,6 @@ function App() {
                 onDelete={handleDelete}
                 listings={state.listings}
                 favourites={favourites}
-                onToggleFavourite={toggleFavourite}
               />
             ) : (
               <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
@@ -177,13 +153,12 @@ function App() {
             path="/profile"
             element={
               <>
-                <Profile districts={districts} savedCount={favourites.length} />
+                <Profile districts={districts} savedCount={favourites.loading ? undefined : favourites.ids.size} />
                 {user && state.status !== 'ready' && <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />}
                 {user && state.status === 'ready' && (
                   <MyListings
                     listings={mine}
                     favourites={favourites}
-                    onToggleFavourite={toggleFavourite}
                     onDelete={handleDelete}
                   />
                 )}

@@ -1,3 +1,4 @@
+import type { Favourites } from '../hooks/useFavourites'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { Listing } from '../data/listings'
@@ -16,17 +17,16 @@ interface ListingGridProps {
   category: string | null
   searchTerm: string
   savedOnly: boolean
-  favourites: number[]
-  onToggleFavourite: (id: number) => void
+  favourites: Favourites
 }
 
 export default function ListingGrid({
   listings, price, onPriceChange, sort, onSortChange,
-  district, category, searchTerm, savedOnly, favourites, onToggleFavourite,
+  district, category, searchTerm, savedOnly, favourites,
 }: ListingGridProps) {
   const [visibleCount, setVisibleCount] = useState(initialCount)
   const matches = savedOnly
-    ? listings.filter(listing => favourites.includes(listing.id))
+    ? listings.filter(listing => favourites.ids.has(listing.id))
     : listings.filter(listing =>
         (price.min === undefined || listing.price >= price.min) &&
         (price.max === undefined || listing.price <= price.max) &&
@@ -97,8 +97,7 @@ export default function ListingGrid({
           <ListingCard
             key={listing.id}
             {...listing}
-            isFavourite={favourites.includes(listing.id)}
-            onToggleFavourite={() => onToggleFavourite(listing.id)}
+            favourites={favourites}
           />
         ))}
       </div>

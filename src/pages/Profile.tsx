@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext'
 
 interface ProfileProps {
   districts: string[]
-  savedCount: number
+  savedCount?: number
 }
 
 export default function Profile({ districts, savedCount }: ProfileProps) {
@@ -57,7 +57,7 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
         </div>
         <div className="flex w-full flex-wrap gap-2 sm:w-auto">
           <Link to="/saved" className="flex min-h-11 flex-auto items-center justify-center gap-2 rounded-xl bg-surface px-3 text-sm font-medium text-primary motion-safe:transition hover:shadow-sm motion-safe:active:scale-95">
-            <Heart size={17} /> Saved{user && ` (${savedCount})`}
+            <Heart size={17} /> Saved{user && savedCount !== undefined && ` (${savedCount})`}
           </Link>
           {user && <button
             type="button"
