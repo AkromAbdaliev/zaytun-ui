@@ -1,5 +1,20 @@
 # Zaytun UI
 
+## Implementation
+
+- Keep the implementation simple and maintainable.
+- Avoid premature abstractions and unnecessary dependencies.
+- Use TypeScript with proper typing. Avoid `any` unless justified.
+- Preserve the existing design system and responsiveness.
+- Do not modify unrelated code.
+- Reuse existing components where appropriate.
+- Follow modern React best practices.
+
+## Communication
+
+- Explain unfamiliar React concepts introduced by the implementation.
+- Summarize the changes concisely.
+
 ## Git commits
 
 - Commit each completed feature or fix separately, in the order it was built.
