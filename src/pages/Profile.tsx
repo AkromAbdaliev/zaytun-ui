@@ -84,9 +84,14 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 text-sm">
         <p className="text-muted">Your profile and listings are saved only in this browser.</p>
-        <Link to="/register" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
-          Create an account
-        </Link>
+        <div className="flex items-center gap-4 text-primary">
+          <Link to="/login" className="inline-flex min-h-11 items-center font-semibold hover:underline">
+            Log in
+          </Link>
+          <Link to="/register" className="inline-flex min-h-11 items-center font-medium hover:underline">
+            Create an account
+          </Link>
+        </div>
       </div>
 
       <dialog
