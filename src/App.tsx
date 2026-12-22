@@ -5,7 +5,7 @@ function App() {
   return (
     <>
       <Header />
-      <main className="mx-auto max-w-7xl px-6 py-8">
+      <main className="mx-auto max-w-7xl px-4 py-4 md:px-6 md:py-8">
         <SearchSection />
       </main>
     </>
