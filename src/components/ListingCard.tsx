@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react'
 import { Heart, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
 import PublishedTime from './PublishedTime'
 
 interface ListingCardProps {
+  children?: ReactNode
   id: number
   title: string
   price: number
@@ -14,7 +16,7 @@ interface ListingCardProps {
 }
 
 export default function ListingCard({
-  id, title, price, location, publishedAt, imageUrl, isFavourite, onToggleFavourite,
+  children, id, title, price, location, publishedAt, imageUrl, isFavourite, onToggleFavourite,
 }: ListingCardProps) {
   return (
     <article className="relative flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-surface motion-safe:transition-shadow hover:shadow-md">
@@ -52,6 +54,11 @@ export default function ListingCard({
           <PublishedTime publishedAt={publishedAt} />
         </p>
       </div>
+      {children && (
+        <div className="relative border-t border-gray-200 p-2 text-sm md:p-3">
+          {children}
+        </div>
+      )}
     </article>
   )
 }

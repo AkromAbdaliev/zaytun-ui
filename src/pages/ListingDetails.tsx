@@ -1,5 +1,5 @@
 import { ArrowLeft, Heart, MapPin, Pencil } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import DeleteListingDialog from '../components/DeleteListingDialog'
 import PublishedTime from '../components/PublishedTime'
 import type { Listing } from '../data/listings'
@@ -15,6 +15,7 @@ interface ListingDetailsProps {
 export default function ListingDetails({
   localListings, listings, favourites, onToggleFavourite, onDelete,
 }: ListingDetailsProps) {
+  const navigate = useNavigate()
   const { id } = useParams()
   const listing = listings.find(item => String(item.id) === id)
 
@@ -73,7 +74,13 @@ export default function ListingDetails({
                 <Pencil size={18} />
                 Edit listing
               </Link>
-              <DeleteListingDialog listing={listing} onDelete={onDelete} />
+              <DeleteListingDialog
+                listing={listing}
+                onDelete={id => {
+                  onDelete(id)
+                  navigate('/', { replace: true })
+                }}
+              />
             </>
           )}
         </div>

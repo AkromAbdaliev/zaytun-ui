@@ -7,6 +7,7 @@ import type { PriceRange, SortOrder } from './components/ListingControls'
 import ListingGrid from './components/ListingGrid'
 import ListingStatus from './components/ListingStatus'
 import MobileNav from './components/MobileNav'
+import MyListings from './components/MyListings'
 import SearchSection from './components/SearchSection'
 import type { Category } from './data/categories'
 import { useListings } from './hooks/useListings'
@@ -150,7 +151,20 @@ function App() {
             )}
           />
           <Route path="/messages" element={<MessagePage title="Chat" message="You have no messages yet." />} />
-          <Route path="/profile" element={<Profile districts={districts} savedCount={favourites.length} />} />
+          <Route
+            path="/profile"
+            element={
+              <>
+                <Profile districts={districts} savedCount={favourites.length} />
+                <MyListings
+                  listings={localListings}
+                  favourites={favourites}
+                  onToggleFavourite={toggleFavourite}
+                  onDelete={handleDelete}
+                />
+              </>
+            }
+          />
           <Route path="/notifications" element={<MessagePage title="Notifications" message="You have no notifications yet." />} />
           <Route path="*" element={<MessagePage title="Page not found" message="This page doesn’t exist." />} />
         </Routes>

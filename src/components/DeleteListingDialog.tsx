@@ -1,6 +1,5 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Trash2 } from 'lucide-react'
-import { useNavigate } from 'react-router'
 import type { Listing } from '../data/listings'
 
 interface DeleteListingDialogProps {
@@ -11,7 +10,8 @@ interface DeleteListingDialogProps {
 export default function DeleteListingDialog({ listing, onDelete }: DeleteListingDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [failed, setFailed] = useState(false)
-  const navigate = useNavigate()
+  const titleId = useId()
+  const descriptionId = useId()
 
   function confirmDelete() {
     try {
@@ -20,13 +20,14 @@ export default function DeleteListingDialog({ listing, onDelete }: DeleteListing
       setFailed(true)
       return
     }
-    navigate('/', { replace: true })
+    dialog.current?.close()
   }
 
   return (
     <>
       <button
         type="button"
+        aria-label={`Delete listing: ${listing.title}`}
         aria-haspopup="dialog"
         onClick={() => {
           setFailed(false)
@@ -39,16 +40,16 @@ export default function DeleteListingDialog({ listing, onDelete }: DeleteListing
       </button>
       <dialog
         ref={dialog}
-        aria-labelledby="delete-title"
-        aria-describedby="delete-description"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
         onClick={event => {
           if (event.target === event.currentTarget) event.currentTarget.close()
         }}
         className="market-dialog fixed inset-0 m-auto max-h-[calc(100dvh-3rem)] w-[calc(100%-2rem)] max-w-md overscroll-contain rounded-2xl bg-surface text-heading shadow-xl backdrop:bg-heading/40"
       >
         <div className="p-5 md:p-6">
-          <h2 id="delete-title" className="text-xl font-semibold">Delete listing?</h2>
-          <p id="delete-description" className="mt-2 wrap-anywhere text-sm leading-6">
+          <h2 id={titleId} className="text-xl font-semibold">Delete listing?</h2>
+          <p id={descriptionId} className="mt-2 wrap-anywhere text-sm leading-6">
             “{listing.title}” will be removed from this browser and your favourites. This can’t be undone.
           </p>
           {failed && (
