@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useMatch, useNavigationType } from 'react-router'
 import CategoryGrid from './components/CategoryGrid'
 import Footer from './components/Footer'
@@ -50,6 +50,9 @@ function App() {
   const home = useMatch('/')
   const location = useLocation()
   const navigationType = useNavigationType()
+  const main = useRef<HTMLElement>(null)
+  const search = useRef<HTMLDivElement>(null)
+  const previousPath = useRef(location.pathname)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<Category | null>(null)
   const [district, setDistrict] = useState('')
@@ -66,9 +69,24 @@ function App() {
     }
   }, [favourites])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (navigationType !== 'POP') window.scrollTo(0, 0)
   }, [location, navigationType])
+
+  useLayoutEffect(() => {
+    if (previousPath.current === location.pathname) return
+    previousPath.current = location.pathname
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const animations = [main.current, search.current].map(element => element?.animate(
+      [
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ],
+      { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    ))
+    return () => animations.forEach(animation => animation?.cancel())
+  }, [location.pathname])
 
   function toggleFavourite(id: number) {
     setFavourites(ids => ids.includes(id)
@@ -108,7 +126,7 @@ function App() {
       <div className="max-md:sticky max-md:top-0 max-md:z-30 max-md:bg-background">
         <Header unreadCount={inbox.unreadCount} />
         {home && (
-          <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6 md:pt-8">
+          <div ref={search} className="mx-auto max-w-7xl px-4 pt-4 md:px-6 md:pt-8">
             <SearchSection
               districts={districts}
               query={query}
@@ -119,7 +137,7 @@ function App() {
           </div>
         )}
       </div>
-      <main className={`mx-auto flow-root min-h-[65dvh] max-w-7xl px-4 pb-4 md:px-6 md:pb-8 ${home ? "" : "pt-4 md:pt-8"}`}>
+      <main ref={main} className={`mx-auto flow-root min-h-[65dvh] max-w-7xl px-4 pb-4 md:px-6 md:pb-8 ${home ? "" : "pt-4 md:pt-8"}`}>
         {home && <CategoryGrid selected={category} onSelect={setCategory} />}
         <Routes>
           <Route path="/" element={renderListings(false)} />
