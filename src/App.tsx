@@ -10,11 +10,13 @@ import MobileNav from './components/MobileNav'
 import MyListings from './components/MyListings'
 import SearchSection from './components/SearchSection'
 import type { Category } from './data/categories'
+import { useNotifications } from './hooks/useNotifications'
 import { useListings } from './hooks/useListings'
 import ListingForm from './components/ListingForm'
 import EditListing from './pages/EditListing'
 import ListingDetails from './pages/ListingDetails'
 import Messages from './pages/Messages'
+import Notifications from './pages/Notifications'
 import Profile from './pages/Profile'
 
 function MessagePage({ title, message }: { title: string; message: string }) {
@@ -41,6 +43,7 @@ function loadFavourites(): number[] {
 
 function App() {
   const { state, localListings, retry, createListing, updateListing, deleteListing } = useListings()
+  const inbox = useNotifications(state.status === 'ready' ? state.listings : [], localListings)
   const districts = state.status === 'ready'
     ? [...new Set(state.listings.map(listing => listing.location))].sort()
     : []
@@ -103,7 +106,7 @@ function App() {
   return (
     <div className="pb-[calc(4rem+1px+env(safe-area-inset-bottom))] md:pb-0">
       <div className="max-md:sticky max-md:top-0 max-md:z-30 max-md:bg-background">
-        <Header />
+        <Header unreadCount={inbox.unreadCount} />
         {home && (
           <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6 md:pt-8">
             <SearchSection
@@ -178,7 +181,19 @@ function App() {
               </>
             }
           />
-          <Route path="/notifications" element={<MessagePage title="Notifications" message="You have no notifications yet." />} />
+          <Route
+            path="/notifications"
+            element={state.status === 'ready' ? (
+              <Notifications {...inbox} />
+            ) : state.status === 'error' ? (
+              <section className="py-8 text-center">
+                <p role="alert">Couldn’t load notifications.</p>
+                <button type="button" onClick={retry} className="mt-3 min-h-11 cursor-pointer text-primary underline">Try again</button>
+              </section>
+            ) : (
+              <p role="status" className="py-8 text-center text-muted">Loading notifications…</p>
+            )}
+          />
           <Route path="*" element={<MessagePage title="Page not found" message="This page doesn’t exist." />} />
         </Routes>
       </main>

@@ -1,7 +1,7 @@
 import { Bell, Heart, MessageCircle, Plus, User } from 'lucide-react'
 import { Link } from 'react-router'
 
-export default function Header() {
+export default function Header({ unreadCount }: { unreadCount: number }) {
   return (
     <header className="border-b border-gray-200 bg-surface">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-6 md:py-4">
@@ -11,11 +11,16 @@ export default function Header() {
         </Link>
 
         <Link
-          aria-label="Notifications"
+          aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
           to="/notifications"
-          className="grid size-11 place-items-center rounded-full hover:bg-accent md:hidden"
+          className="relative ml-auto grid size-11 place-items-center rounded-full motion-safe:transition-colors hover:bg-accent md:mr-3"
         >
           <Bell size={22} />
+          {unreadCount > 0 && (
+            <span aria-hidden="true" className="absolute top-0 right-0 min-w-5 rounded-full bg-primary px-1 text-center text-xs leading-5 font-semibold text-white ring-2 ring-surface">
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          )}
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
