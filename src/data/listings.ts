@@ -5,6 +5,7 @@ export interface Listing {
   publishedAt: string
   category: Category
   title: string
+  description?: string
   price: number
   location: string
   imageUrl: string
@@ -15,6 +16,7 @@ function isListing(value: unknown): value is Listing {
   const item = value as Partial<Listing>
   return Number.isSafeInteger(item.id)
     && typeof item.title === 'string'
+    && (item.description === undefined || typeof item.description === 'string')
     && typeof item.price === 'number' && Number.isFinite(item.price)
     && typeof item.location === 'string'
     && typeof item.imageUrl === 'string'
@@ -31,4 +33,25 @@ export async function fetchListings(signal: AbortSignal): Promise<Listing[]> {
     throw new Error('Invalid listing data')
   }
   return data
+}
+
+export type NewListing = Omit<Listing, 'id' | 'publishedAt'>
+
+const localKey = 'zaytun.listings'
+
+export function loadLocalListings(): Listing[] {
+  try {
+    const data: unknown = JSON.parse(localStorage.getItem(localKey) ?? '[]')
+    return Array.isArray(data) ? data.filter(isListing) : []
+  } catch {
+    return []
+  }
+}
+
+export function saveLocalListing(input: NewListing): Listing {
+  const previous = loadLocalListings()
+  const id = Math.max(Date.now(), ...previous.map(item => item.id + 1))
+  const listing = { ...input, id, publishedAt: new Date().toISOString() }
+  localStorage.setItem(localKey, JSON.stringify([listing, ...previous]))
+  return listing
 }

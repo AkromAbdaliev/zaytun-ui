@@ -10,6 +10,7 @@ import MobileNav from './components/MobileNav'
 import SearchSection from './components/SearchSection'
 import type { Category } from './data/categories'
 import { useListings } from './hooks/useListings'
+import CreateListing from './pages/CreateListing'
 import ListingDetails from './pages/ListingDetails'
 
 function MessagePage({ title, message }: { title: string; message: string }) {
@@ -35,7 +36,7 @@ function loadFavourites(): number[] {
 }
 
 function App() {
-  const { state, retry } = useListings()
+  const { state, retry, createListing } = useListings()
   const districts = state.status === 'ready'
     ? [...new Set(state.listings.map(listing => listing.location))].sort()
     : []
@@ -123,7 +124,14 @@ function App() {
               <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
             )}
           />
-          <Route path="/sell" element={<MessagePage title="Sell" message="Creating listings is not available yet." />} />
+          <Route
+            path="/sell"
+            element={state.status === 'ready' ? (
+              <CreateListing districts={districts} onCreate={createListing} />
+            ) : (
+              <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
+            )}
+          />
           <Route path="/messages" element={<MessagePage title="Chat" message="You have no messages yet." />} />
           <Route path="/profile" element={<MessagePage title="Profile" message="Profile settings are not available yet." />} />
           <Route path="/notifications" element={<MessagePage title="Notifications" message="You have no notifications yet." />} />

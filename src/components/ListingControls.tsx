@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { ArrowUpDown, Check, SlidersHorizontal, X } from 'lucide-react'
+import { formatPrice, parsePrice } from '../price'
 
 export interface PriceRange {
   min?: number
@@ -20,18 +21,6 @@ interface ListingControlsProps {
   onSortChange: (order: SortOrder) => void
   price: PriceRange
   onPriceChange: (price: PriceRange) => void
-}
-
-function formatPrice(value?: number) {
-  return value?.toLocaleString('en-US') ?? ''
-}
-
-function parsePrice(text: string) {
-  const value = text.trim().replaceAll(' ', '')
-  if (!value) return undefined
-  if (!/^(\d+|\d{1,3}(,\d{3})+)$/.test(value)) return NaN
-  const amount = Number(value.replaceAll(',', ''))
-  return Number.isSafeInteger(amount) ? amount : NaN
 }
 
 const control = 'flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/20 bg-surface px-4 text-sm font-medium text-primary hover:border-primary focus-visible:outline-primary motion-safe:transition motion-safe:active:scale-95'

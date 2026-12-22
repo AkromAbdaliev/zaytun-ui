@@ -39,7 +39,7 @@ export default function ListingGrid({
   if (!savedOnly) {
     if (sort === 'low') matches.sort((a, b) => a.price - b.price)
     if (sort === 'high') matches.sort((a, b) => b.price - a.price)
-    if (sort === 'newest') matches.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    if (sort === 'newest') matches.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
   }
 
   const visibleListings = savedOnly ? matches : matches.slice(0, visibleCount)

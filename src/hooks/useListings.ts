@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchListings, type Listing } from '../data/listings'
+import { fetchListings, loadLocalListings, saveLocalListing, type Listing, type NewListing } from '../data/listings'
 
 type ListingState =
   | { status: 'loading' | 'error' }
@@ -15,7 +15,7 @@ export function useListings() {
 
     fetchListings(signal)
       .then(listings => {
-        if (!signal.aborted) setState({ status: 'ready', listings })
+        if (!signal.aborted) setState({ status: 'ready', listings: [...loadLocalListings(), ...listings] })
       })
       .catch(() => {
         if (!signal.aborted) setState({ status: 'error' })
@@ -29,5 +29,14 @@ export function useListings() {
     setAttempt(count => count + 1)
   }
 
-  return { state, retry }
+  function createListing(input: NewListing) {
+    const listing = saveLocalListing(input)
+    setState(current => current.status === 'ready'
+      ? { status: 'ready', listings: [listing, ...current.listings] }
+      : current
+    )
+    return listing.id
+  }
+
+  return { state, retry, createListing }
 }

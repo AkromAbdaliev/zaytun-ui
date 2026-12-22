@@ -36,7 +36,7 @@ export default function ListingDetails({ listings, favourites, onToggleFavourite
           alt={listing.title}
           className="aspect-[4/3] w-full object-contain bg-background"
         />
-        <div className="flex flex-col items-start gap-4 p-5 md:p-8">
+        <div className="flex min-w-0 flex-col items-start gap-4 p-5 md:p-8">
           <span className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-primary">
             {listing.category}
           </span>
@@ -46,6 +46,9 @@ export default function ListingDetails({ listings, favourites, onToggleFavourite
             <p className="flex items-center gap-1"><MapPin size={16} /> {listing.location}, Tashkent</p>
             <PublishedTime publishedAt={listing.publishedAt} />
           </div>
+          {listing.description && (
+            <p className="whitespace-pre-wrap wrap-anywhere">{listing.description}</p>
+          )}
           <button
             type="button"
             aria-pressed={saved}
