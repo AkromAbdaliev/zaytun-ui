@@ -80,14 +80,14 @@ export default function CreateListing({ districts, onCreate }: CreateListingProp
   }
 
   return (
-    <section className="mx-auto max-w-3xl">
+    <section className="sell-page mx-auto">
       <h1 className="text-2xl font-bold md:text-3xl">Sell an item</h1>
       <p className="mt-2 text-sm text-muted">This demo saves your listing in this browser only. Other people can’t see it.</p>
       <form onSubmit={submit} onChange={() => setError('')}
-        className="mt-5 space-y-5 rounded-2xl border border-primary/10 bg-surface p-4 text-sm font-medium md:p-7">
+        className="sell-form rounded-2xl border border-gray-200 bg-surface text-sm font-medium">
         <div className="flex flex-wrap items-center gap-4">
           {photo && <img src={photo} alt="Listing preview" className="size-24 rounded-xl object-cover" />}
-          <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-primary bg-background px-4 text-primary motion-safe:transition hover:bg-accent focus-within:outline-2">
+          <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-4 text-heading motion-safe:transition hover:bg-primary/20 focus-within:outline-2 focus-within:outline-primary motion-safe:active:scale-[0.98]">
             <Camera size={20} />
             {processing ? 'Preparing photo…' : photo ? 'Change photo' : 'Add photo (optional)'}
             <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={processing}
@@ -147,10 +147,10 @@ export default function CreateListing({ districts, onCreate }: CreateListingProp
           <textarea name="description" rows={4} className={field} placeholder="Describe the condition and what’s included." />
         </label>
         {error && <p role="alert" className="text-red-700">{error}</p>}
-        <div className="flex items-center justify-end gap-4">
-          <Link to="/" className="px-3 py-3 text-primary hover:underline">Cancel</Link>
+        <div className="sell-actions">
+          <Link to="/" className="text-primary hover:bg-background">Cancel</Link>
           <button type="submit" disabled={processing}
-            className="min-h-12 cursor-pointer rounded-xl bg-primary px-6 text-base text-white motion-safe:transition hover:bg-primary/90 motion-safe:active:scale-95 disabled:opacity-50">
+            className="cursor-pointer bg-primary text-base font-semibold text-white shadow-sm hover:bg-primary/90 disabled:cursor-wait disabled:opacity-50">
             Create listing
           </button>
         </div>
