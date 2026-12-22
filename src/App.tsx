@@ -1,4 +1,5 @@
 import CategoryGrid from './components/CategoryGrid'
+import Footer from './components/Footer'
 import Header from './components/Header'
 import ListingGrid from './components/ListingGrid'
 import SearchSection from './components/SearchSection'
@@ -12,6 +13,7 @@ function App() {
         <CategoryGrid />
         <ListingGrid />
       </main>
+      <Footer />
     </>
   )
 }
