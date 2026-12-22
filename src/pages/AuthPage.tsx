@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 
@@ -45,6 +45,8 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const login = mode === 'login'
   const { user, startDemoSession } = useAuth()
   const { state } = useLocation()
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
   const returnTo: unknown = state?.returnTo
   const destination = typeof returnTo === 'string' && returnTo.startsWith('/') && !returnTo.startsWith('//') && !returnTo.includes('\\')
     ? returnTo
@@ -52,24 +54,41 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   if (user) return <Navigate to={destination} replace />
 
-  function validate(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (pending) return
+
     const form = event.currentTarget
-    const data = new FormData(form)
-    if (!login) {
-      const confirm = form.elements.namedItem('confirmPassword')
-      if (confirm instanceof HTMLInputElement && data.get('password') !== confirm.value) {
-        confirm.setCustomValidity('Passwords do not match.')
-        confirm.reportValidity()
-        return
-      }
+    const invalid = form.querySelector<HTMLInputElement>('input:invalid')
+    if (invalid) {
+      setError(invalid.validationMessage)
+      invalid.focus()
+      return
     }
 
-    form.reset()
-    startDemoSession({
+    const data = new FormData(form)
+    if (!login && data.get('password') !== data.get('confirmPassword')) {
+      setError('Passwords do not match.')
+      form.querySelector<HTMLInputElement>('#confirmPassword')?.focus()
+      return
+    }
+
+    const demoUser = {
       email: String(data.get('email')).trim(),
       username: String(data.get('username') ?? '').trim() || undefined,
-    })
+    }
+    setError('')
+    setPending(true)
+    // Simulate the request while authentication is local.
+    await new Promise(resolve => setTimeout(resolve, 600))
+    if (!form.isConnected) return
+
+    try {
+      startDemoSession(demoUser)
+    } catch {
+      setError('Couldn’t start your demo session. Please try again.')
+      setPending(false)
+    }
   }
 
   return (
@@ -85,33 +104,48 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <form
           method="post"
           aria-describedby="demo-note"
-          onSubmit={validate}
-          onInput={login ? undefined : event => {
-            const confirm = event.currentTarget.elements.namedItem('confirmPassword')
-            if (confirm instanceof HTMLInputElement) confirm.setCustomValidity('')
-          }}
-          className="mt-5 flex flex-col gap-5 text-sm font-medium"
+          noValidate
+          aria-busy={pending}
+          onSubmit={handleSubmit}
+          onInput={() => setError('')}
+          className="mt-5 text-sm font-medium"
         >
-          <label className="grid gap-2">
-            Email
-            <input type="email" name="email" autoComplete={login ? 'username' : 'email'} required placeholder="you@example.com" className={field} />
-          </label>
-          {!login && (
-            <>
-              <label className="grid gap-2">
-                Username (optional)
-                <input name="username" autoComplete="username" className={field} />
-              </label>
-              <label className="grid gap-2">
-                Phone (optional)
-                <input type="tel" name="phone" autoComplete="tel" placeholder="+998 90 123 45 67" className={field} />
-              </label>
-            </>
-          )}
-          <PasswordField name="password" label="Password" autoComplete={login ? 'current-password' : 'new-password'} />
-          {!login && <PasswordField name="confirmPassword" label="Confirm password" autoComplete="new-password" />}
-          <button type="submit" className="min-h-12 cursor-pointer rounded-xl bg-primary px-6 py-3 text-base font-semibold text-white hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:transition motion-safe:active:scale-[0.98]">
-            {login ? 'Log in to demo' : 'Start demo session'}
+          <fieldset disabled={pending} className="flex min-w-0 flex-col gap-5">
+            <label className="grid gap-2">
+              Email
+              <input type="email" name="email" autoComplete={login ? 'username' : 'email'} required placeholder="you@example.com" className={field} />
+            </label>
+            {!login && (
+              <>
+                <label className="grid gap-2">
+                  Username (optional)
+                  <input name="username" autoComplete="username" className={field} />
+                </label>
+                <label className="grid gap-2">
+                  Phone (optional)
+                  <input type="tel" name="phone" autoComplete="tel" placeholder="+998 90 123 45 67" className={field} />
+                </label>
+              </>
+            )}
+            <PasswordField name="password" label="Password" autoComplete={login ? 'current-password' : 'new-password'} />
+            {!login && <PasswordField name="confirmPassword" label="Confirm password" autoComplete="new-password" />}
+          </fieldset>
+          <div role="alert" className={`grid text-red-700 motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200 ${error ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+            <div className="overflow-hidden">
+              <p className="pt-3">{error}</p>
+            </div>
+          </div>
+          <button
+            type="submit"
+            disabled={pending}
+            className="mt-5 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-base font-semibold text-white enabled:hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-80 motion-safe:transition motion-safe:enabled:active:scale-[0.98]"
+          >
+            {pending && <LoaderCircle aria-hidden="true" size={20} className="motion-safe:animate-spin" />}
+            <span role="status">
+              {pending
+                ? (login ? 'Logging in…' : 'Starting session…')
+                : (login ? 'Log in to demo' : 'Start demo session')}
+            </span>
           </button>
         </form>
         <p className="mt-5 text-center text-sm text-muted">

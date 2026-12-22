@@ -43,7 +43,7 @@ export default function ListingDetails({
         <img
           src={listing.imageUrl}
           alt={listing.title}
-          className="aspect-[4/3] w-full object-contain bg-background"
+          className="aspect-4/3 w-full object-contain bg-background"
         />
         <div className="flex min-w-0 flex-col items-start gap-4 p-5 md:p-8">
           <span className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-primary">
