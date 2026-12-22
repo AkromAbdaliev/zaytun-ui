@@ -2,6 +2,7 @@ import { Search } from 'lucide-react'
 import LocationModal from './LocationModal'
 
 interface SearchSectionProps {
+  districts: string[]
   query: string
   onQueryChange: (query: string) => void
   district: string
@@ -9,7 +10,7 @@ interface SearchSectionProps {
 }
 
 export default function SearchSection({
-  query, onQueryChange, district, onDistrictChange,
+  query, onQueryChange, districts, district, onDistrictChange,
 }: SearchSectionProps) {
   return (
     <section className="md:rounded-2xl md:bg-accent md:p-8">
@@ -55,7 +56,7 @@ export default function SearchSection({
 
       </form>
 
-      <LocationModal district={district} onDistrictChange={onDistrictChange} />
+      <LocationModal districts={districts} district={district} onDistrictChange={onDistrictChange} />
     </section>
   )
 }

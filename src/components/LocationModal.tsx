@@ -1,8 +1,6 @@
 import { useRef, useState } from 'react'
 import { Check, ChevronDown, MapPin, Search, X } from 'lucide-react'
-import { listings } from '../data/listings'
 
-const districts = [...new Set(listings.map(listing => listing.location))].sort()
 const allDistricts = 'All Tashkent districts'
 
 function normalize(value: string) {
@@ -10,11 +8,12 @@ function normalize(value: string) {
 }
 
 interface LocationModalProps {
+  districts: string[]
   district: string
   onDistrictChange: (district: string) => void
 }
 
-export default function LocationModal({ district, onDistrictChange }: LocationModalProps) {
+export default function LocationModal({ districts, district, onDistrictChange }: LocationModalProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
   const term = normalize(query)
@@ -30,11 +29,12 @@ export default function LocationModal({ district, onDistrictChange }: LocationMo
       <button
         type="button"
         aria-haspopup="dialog"
+        disabled={districts.length === 0}
         onClick={() => {
           setQuery('')
           dialog.current?.showModal()
         }}
-        className="motion-safe:transition motion-safe:active:scale-[0.97] mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium text-primary hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary md:mt-4 md:bg-surface/70"
+        className="motion-safe:transition motion-safe:active:scale-[0.97] mt-2 flex min-h-11 cursor-pointer disabled:cursor-default disabled:opacity-60 items-center gap-2 rounded-full px-3 text-sm font-medium text-primary hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary md:mt-4 md:bg-surface/70"
       >
         <MapPin size={18} />
         {district || allDistricts}

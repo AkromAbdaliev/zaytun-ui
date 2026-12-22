@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import type { Category } from '../data/categories'
-import { listings } from '../data/listings'
+import type { Listing } from '../data/listings'
 import ListingCard from './ListingCard'
 import ListingControls, { type PriceRange, type SortOrder } from './ListingControls'
 
 const initialCount = 4
 
 interface ListingGridProps {
+  listings: Listing[]
   sort: SortOrder
   onSortChange: (sort: SortOrder) => void
   price: PriceRange
@@ -20,7 +21,7 @@ interface ListingGridProps {
 }
 
 export default function ListingGrid({
-  price, onPriceChange, sort, onSortChange,
+  listings, price, onPriceChange, sort, onSortChange,
   district, category, searchTerm, savedOnly, favourites, onToggleFavourite,
 }: ListingGridProps) {
   const [visibleCount, setVisibleCount] = useState(initialCount)
