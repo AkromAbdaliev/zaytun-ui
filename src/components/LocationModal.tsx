@@ -30,8 +30,11 @@ export default function LocationModal({ district, onDistrictChange }: LocationMo
       <button
         type="button"
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
-        className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium text-primary hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary md:mt-4 md:bg-surface/70"
+        onClick={() => {
+          setQuery('')
+          dialog.current?.showModal()
+        }}
+        className="motion-safe:transition motion-safe:active:scale-[0.97] mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium text-primary hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary md:mt-4 md:bg-surface/70"
       >
         <MapPin size={18} />
         {district || allDistricts}
@@ -41,11 +44,10 @@ export default function LocationModal({ district, onDistrictChange }: LocationMo
       <dialog
         ref={dialog}
         aria-labelledby="location-title"
-        onClose={() => setQuery('')}
         onClick={event => {
           if (event.target === event.currentTarget) event.currentTarget.close()
         }}
-        className="fixed inset-0 mx-auto mt-[max(1rem,env(safe-area-inset-top))] w-[calc(100%-1.5rem)] max-w-[520px] overflow-hidden rounded-2xl bg-surface text-heading shadow-xl backdrop:bg-heading/40 md:m-auto"
+        className="location-dialog fixed inset-0 mx-auto mt-[max(1rem,env(safe-area-inset-top))] w-[calc(100%-1.5rem)] max-w-[520px] overflow-hidden rounded-2xl bg-surface text-heading shadow-xl backdrop:bg-heading/40 md:m-auto"
       >
         <div className="flex max-h-[calc(100dvh-3rem)] flex-col gap-3 p-4 md:h-[min(38rem,85dvh)] md:p-6">
           <div className="flex items-center justify-between gap-2">
@@ -81,10 +83,13 @@ export default function LocationModal({ district, onDistrictChange }: LocationMo
                 type="button"
                 aria-pressed={district === name}
                 onClick={() => selectDistrict(name)}
-                className="flex min-h-12 w-full cursor-pointer items-center justify-between rounded-xl px-4 text-left hover:bg-background focus-visible:-outline-offset-2 focus-visible:outline-primary aria-pressed:bg-accent aria-pressed:font-medium aria-pressed:text-primary"
+                className="flex min-h-12 w-full cursor-pointer items-center justify-between rounded-xl px-4 text-left motion-safe:transition motion-safe:duration-100 motion-safe:active:scale-[0.98] hover:bg-background focus-visible:-outline-offset-2 focus-visible:outline-primary aria-pressed:bg-accent aria-pressed:font-medium aria-pressed:text-primary"
               >
                 {name || allDistricts}
-                {district === name && <Check size={18} />}
+                <Check
+                  size={18}
+                  className={`motion-safe:transition motion-safe:duration-100 ${district === name ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
+                />
               </button>
             ))}
             {options.length === 0 && (
