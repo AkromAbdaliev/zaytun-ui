@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router'
+import { ApiError } from '../data/api'
 import { useAuth } from '../context/AuthContext'
 
 const field = 'min-h-12 w-full rounded-xl bg-background px-3 py-3 text-base font-normal ring-1 ring-primary/20 focus:outline-2 focus:outline-primary'
@@ -43,7 +44,7 @@ function PasswordField({ name, label, autoComplete }: PasswordFieldProps) {
 
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const login = mode === 'login'
-  const { user, startDemoSession } = useAuth()
+  const { user, authenticate } = useAuth()
   const { state } = useLocation()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -73,20 +74,18 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       return
     }
 
-    const demoUser = {
-      email: String(data.get('email')).trim(),
-      username: String(data.get('username') ?? '').trim() || undefined,
-    }
     setError('')
     setPending(true)
-    // Simulate the request while authentication is local.
-    await new Promise(resolve => setTimeout(resolve, 600))
-    if (!form.isConnected) return
-
     try {
-      startDemoSession(demoUser)
-    } catch {
-      setError('Couldn’t start your demo session. Please try again.')
+      await authenticate(mode, {
+        email: String(data.get('email')).trim(),
+        password: String(data.get('password')),
+        username: String(data.get('username') ?? '').trim() || undefined,
+        phone: String(data.get('phone') ?? '').trim() || undefined,
+      })
+    } catch (error) {
+      setError(error instanceof ApiError ? error.message : 'Couldn’t reach Zaytun. Please try again.')
+    } finally {
       setPending(false)
     }
   }
@@ -98,12 +97,8 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       </Link>
       <div className="rounded-2xl border border-gray-200 bg-surface p-5 shadow-sm sm:p-8">
         <h1 className="text-2xl font-bold md:text-3xl">{login ? 'Log in to Zaytun' : 'Create your account'}</h1>
-        <p id="demo-note" className="mt-3 rounded-xl bg-accent/60 p-3 text-sm">
-          Use sample details and a test password. This tab remembers your demo session across refreshes. The demo doesn’t verify credentials or create an account.
-        </p>
         <form
           method="post"
-          aria-describedby="demo-note"
           noValidate
           aria-busy={pending}
           onSubmit={handleSubmit}
@@ -141,10 +136,10 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             className="mt-5 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-base font-semibold text-white enabled:hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-80 motion-safe:transition motion-safe:enabled:active:scale-[0.98]"
           >
             {pending && <LoaderCircle aria-hidden="true" size={20} className="motion-safe:animate-spin" />}
-            <span role="status">
+            <span aria-live="polite">
               {pending
-                ? (login ? 'Logging in…' : 'Starting session…')
-                : (login ? 'Log in to demo' : 'Start demo session')}
+                ? (login ? 'Logging in…' : 'Creating account…')
+                : (login ? 'Log in' : 'Create account')}
             </span>
           </button>
         </form>

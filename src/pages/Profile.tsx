@@ -8,34 +8,19 @@ interface ProfileProps {
   savedCount: number
 }
 
-const profileKey = 'zaytun.profile'
-const emptyProfile = { name: '', district: '' }
-
-function loadProfile() {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(profileKey) ?? 'null')
-    if (value && typeof value === 'object' &&
-        'name' in value && typeof value.name === 'string' &&
-        'district' in value && typeof value.district === 'string') {
-      return { name: value.name, district: value.district }
-    }
-  } catch {
-    // The profile is optional when browser storage is unavailable.
-  }
-  return emptyProfile
-}
-
 export default function Profile({ districts, savedCount }: ProfileProps) {
-  const { user, endDemoSession } = useAuth()
-  const [profile, setProfile] = useState(loadProfile)
+  const { user, logout, updateProfile } = useAuth()
+  const profile = { name: user?.username ?? '', district: user?.district ?? '' }
+  const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const logoutDialog = useRef<HTMLDialogElement>(null)
-  const displayName = profile.name || user?.username || (user ? 'Demo user' : 'Guest')
+  const displayName = profile.name || user?.email || 'Guest'
   const initials = displayName.split(/\s+/).slice(0, 2).map(word => word.charAt(0)).join('').toUpperCase()
 
-  function saveProfile(event: FormEvent<HTMLFormElement>) {
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (pending) return
     const data = new FormData(event.currentTarget)
     const name = String(data.get('name')).trim()
     const district = String(data.get('district'))
@@ -43,14 +28,15 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
       setError('Enter a display name.')
       return
     }
+    setPending(true)
     try {
-      localStorage.setItem(profileKey, JSON.stringify({ name, district }))
+      await updateProfile(name, district || null)
+      dialog.current?.close()
     } catch {
-      setError('Could not save your profile. Check your browser storage and try again.')
-      return
+      setError('Could not save your profile. Please try again.')
+    } finally {
+      setPending(false)
     }
-    setProfile({ name, district })
-    dialog.current?.close()
   }
 
   return (
@@ -63,7 +49,7 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
           </span>
           <div className="min-w-0">
             <h2 className="text-xl font-semibold wrap-anywhere md:text-2xl">{displayName}</h2>
-            {user && <p className="mt-1 text-sm wrap-anywhere">Demo session · {user.email}</p>}
+            {user && <p className="mt-1 text-sm wrap-anywhere">{user.email}</p>}
             <p className="mt-1 flex items-center gap-1 text-sm text-primary">
               <MapPin size={16} /> {profile.district ? `${profile.district}, Tashkent` : 'Tashkent'}
             </p>
@@ -73,7 +59,7 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
           <Link to="/saved" className="flex min-h-11 flex-auto items-center justify-center gap-2 rounded-xl bg-surface px-3 text-sm font-medium text-primary motion-safe:transition hover:shadow-sm motion-safe:active:scale-95">
             <Heart size={17} /> Saved{user && ` (${savedCount})`}
           </Link>
-          <button
+          {user && <button
             type="button"
             aria-haspopup="dialog"
             onClick={() => {
@@ -84,19 +70,19 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
             className="flex min-h-11 flex-auto cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-medium text-white motion-safe:transition hover:bg-primary/90 motion-safe:active:scale-95"
           >
             <Pencil size={16} /> Edit profile
-          </button>
+          </button>}
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 text-sm">
-        <p className="text-muted">Your profile and listings are saved only in this browser.</p>
+        <p className="text-muted">Listings are still saved only in this browser.</p>
         {user ? (
           <button
             type="button"
             aria-haspopup="dialog"
-            onClick={() => logoutDialog.current?.showModal()}
+            onClick={() => { setError(''); logoutDialog.current?.showModal() }}
             className="min-h-11 cursor-pointer font-semibold text-primary hover:underline"
           >
-            End demo session
+            Log out
           </button>
         ) : (
           <div className="flex items-center gap-4 text-primary">
@@ -120,10 +106,11 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
         className="market-dialog fixed inset-0 m-auto max-h-[calc(100dvh-3rem)] w-[calc(100%-2rem)] max-w-md overscroll-contain rounded-2xl bg-surface text-heading shadow-xl backdrop:bg-heading/40"
       >
         <div className="p-5 md:p-6">
-          <h2 id="logout-title" className="text-xl font-semibold">End demo session?</h2>
+          <h2 id="logout-title" className="text-xl font-semibold">Log out?</h2>
           <p id="logout-description" className="mt-2 text-sm leading-6">
             You’ll return to guest mode. Your listings and saved items will stay in this browser.
           </p>
+          {error && <p role="alert" className="text-red-700">{error}</p>}
           <div className="sell-actions mt-5">
             <button type="button" className="cursor-pointer text-primary hover:bg-background" onClick={() => logoutDialog.current?.close()}>
               Cancel
@@ -131,9 +118,16 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
             <button
               type="button"
               className="cursor-pointer bg-primary text-white hover:bg-primary/90"
-              onClick={() => {
-                logoutDialog.current?.close()
-                endDemoSession()
+              disabled={pending}
+              onClick={async () => {
+                setPending(true)
+                try {
+                  await logout()
+                } catch {
+                  setError('Could not log out. Please try again.')
+                } finally {
+                  setPending(false)
+                }
               }}
             >
               Log out
@@ -154,7 +148,7 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
           <h2 id="edit-profile-title" className="text-xl font-semibold">Edit profile</h2>
           <label>
             Display name
-            <input name="name" required autoComplete="nickname" defaultValue={profile.name}
+            <input name="name" maxLength={100} required autoComplete="nickname" defaultValue={profile.name}
               className="mt-2 min-h-12 w-full rounded-xl bg-background px-3 text-base font-normal ring-1 ring-primary/20 focus:outline-primary" />
           </label>
           <label>
@@ -167,7 +161,7 @@ export default function Profile({ districts, savedCount }: ProfileProps) {
           {error && <p role="alert" className="text-red-700">{error}</p>}
           <div className="sell-actions">
             <button type="button" className="cursor-pointer text-primary hover:bg-background" onClick={() => dialog.current?.close()}>Cancel</button>
-            <button type="submit" className="cursor-pointer bg-primary text-white hover:bg-primary/90">Save changes</button>
+            <button type="submit" disabled={pending} className="cursor-pointer bg-primary text-white hover:bg-primary/90">Save changes</button>
           </div>
         </form>
       </dialog>
