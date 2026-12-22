@@ -10,13 +10,17 @@
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-background text-heading;
   }
 }
 
-html:has(dialog:modal) {
-  overflow: hidden;
+.location-dialog::backdrop {
+  touch-action: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
