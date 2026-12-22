@@ -23,7 +23,7 @@ export default function Notifications({ notifications, unreadCount, markRead, ma
           <CheckCheck size={18} /> Mark all as read
         </button>
       </div>
-      <p className="mt-1 text-sm text-muted">Demo seller replies and listings created in this browser.</p>
+      <p className="mt-1 text-sm text-muted">Updates about your listings.</p>
 
       <div className="my-5 flex gap-2">
         {['All', 'Unread'].map(label => (

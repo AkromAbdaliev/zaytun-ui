@@ -12,16 +12,16 @@ function loadReadIds(readKey: string): string[] {
   }
 }
 
-export function useNotifications(listings: Listing[], localListings: Listing[]) {
+export function useNotifications(listings: Listing[], mine: Listing[]) {
   const { user } = useAuth()
-  const readKey = `zaytun.readNotifications.${user?.id ?? 'guest'}`
+  const readKey = `zaytun.api.readNotifications.${user?.id ?? 'guest'}`
   const [readIds, setReadIds] = useState(() => loadReadIds(readKey))
   const [replies] = useState(() => loadMessages(user?.id).filter(message => message.sender === 'seller'))
 
-  const items = localListings.map(listing => ({
+  const items = mine.map(listing => ({
     id: `listing:${listing.id}`,
     title: listing.title,
-    text: 'Your listing was created in this browser.',
+    text: 'Your listing was published.',
     date: listing.publishedAt,
     to: `/listing/${listing.id}`,
     isMessage: false,
