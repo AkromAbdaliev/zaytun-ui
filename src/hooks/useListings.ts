@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { fetchListings, loadLocalListings, saveLocalListing, type Listing, type NewListing } from '../data/listings'
+import { fetchListings, loadLocalListings, saveLocalListing, updateLocalListing, type Listing, type NewListing } from '../data/listings'
 
 type ListingState =
   | { status: 'loading' | 'error' }
   | { status: 'ready'; listings: Listing[] }
 
 export function useListings() {
+  const [localListings, setLocalListings] = useState(loadLocalListings)
   const [state, setState] = useState<ListingState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
@@ -15,7 +16,7 @@ export function useListings() {
 
     fetchListings(signal)
       .then(listings => {
-        if (!signal.aborted) setState({ status: 'ready', listings: [...loadLocalListings(), ...listings] })
+        if (!signal.aborted) setState({ status: 'ready', listings })
       })
       .catch(() => {
         if (!signal.aborted) setState({ status: 'error' })
@@ -31,12 +32,19 @@ export function useListings() {
 
   function createListing(input: NewListing) {
     const listing = saveLocalListing(input)
-    setState(current => current.status === 'ready'
-      ? { status: 'ready', listings: [listing, ...current.listings] }
-      : current
-    )
+    setLocalListings(current => [listing, ...current])
     return listing.id
   }
 
-  return { state, retry, createListing }
+  function updateListing(id: number, input: NewListing) {
+    const updated = updateLocalListing(id, input)
+    setLocalListings(current => current.map(item => item.id === id ? updated : item))
+    return id
+  }
+
+  const combined: ListingState = state.status === 'ready'
+    ? { status: 'ready', listings: [...localListings, ...state.listings] }
+    : state
+
+  return { state: combined, localListings, retry, createListing, updateListing }
 }

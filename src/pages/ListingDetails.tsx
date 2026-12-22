@@ -1,15 +1,16 @@
-import { ArrowLeft, Heart, MapPin } from 'lucide-react'
+import { ArrowLeft, Heart, MapPin, Pencil } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import PublishedTime from '../components/PublishedTime'
 import type { Listing } from '../data/listings'
 
 interface ListingDetailsProps {
+  localListings: Listing[]
   listings: Listing[]
   favourites: number[]
   onToggleFavourite: (id: number) => void
 }
 
-export default function ListingDetails({ listings, favourites, onToggleFavourite }: ListingDetailsProps) {
+export default function ListingDetails({ localListings, listings, favourites, onToggleFavourite }: ListingDetailsProps) {
   const { id } = useParams()
   const listing = listings.find(item => String(item.id) === id)
 
@@ -22,6 +23,7 @@ export default function ListingDetails({ listings, favourites, onToggleFavourite
     )
   }
 
+  const canEdit = localListings.some(item => item.id === listing.id)
   const saved = favourites.includes(listing.id)
 
   return (
@@ -58,6 +60,15 @@ export default function ListingDetails({ listings, favourites, onToggleFavourite
             <Heart size={20} fill={saved ? 'currentColor' : 'none'} />
             {saved ? 'Saved' : 'Save listing'}
           </button>
+          {canEdit && (
+            <Link
+              to={`/listing/${listing.id}/edit`}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 font-medium text-primary motion-safe:transition hover:bg-accent motion-safe:active:scale-[0.98]"
+            >
+              <Pencil size={18} />
+              Edit listing
+            </Link>
+          )}
         </div>
       </div>
     </article>

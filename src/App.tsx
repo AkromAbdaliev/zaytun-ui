@@ -10,7 +10,8 @@ import MobileNav from './components/MobileNav'
 import SearchSection from './components/SearchSection'
 import type { Category } from './data/categories'
 import { useListings } from './hooks/useListings'
-import CreateListing from './pages/CreateListing'
+import ListingForm from './components/ListingForm'
+import EditListing from './pages/EditListing'
 import ListingDetails from './pages/ListingDetails'
 
 function MessagePage({ title, message }: { title: string; message: string }) {
@@ -36,7 +37,7 @@ function loadFavourites(): number[] {
 }
 
 function App() {
-  const { state, retry, createListing } = useListings()
+  const { state, localListings, retry, createListing, updateListing } = useListings()
   const districts = state.status === 'ready'
     ? [...new Set(state.listings.map(listing => listing.location))].sort()
     : []
@@ -116,6 +117,7 @@ function App() {
             path="/listing/:id"
             element={state.status === 'ready' ? (
               <ListingDetails
+                localListings={localListings}
                 listings={state.listings}
                 favourites={favourites}
                 onToggleFavourite={toggleFavourite}
@@ -127,7 +129,15 @@ function App() {
           <Route
             path="/sell"
             element={state.status === 'ready' ? (
-              <CreateListing districts={districts} onCreate={createListing} />
+              <ListingForm districts={districts} onSave={createListing} />
+            ) : (
+              <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
+            )}
+          />
+          <Route
+            path="/listing/:id/edit"
+            element={state.status === 'ready' ? (
+              <EditListing localListings={localListings} districts={districts} onUpdate={updateListing} />
             ) : (
               <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
             )}

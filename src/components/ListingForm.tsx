@@ -2,14 +2,16 @@ import { useState, type FormEvent } from 'react'
 import { Camera, ChevronDown, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { categories } from '../data/categories'
-import type { NewListing } from '../data/listings'
+import type { Listing, NewListing } from '../data/listings'
 import { formatPrice, parsePrice } from '../price'
 
-interface CreateListingProps {
+interface ListingFormProps {
+  listing?: Listing
   districts: string[]
-  onCreate: (listing: NewListing) => number
+  onSave: (listing: NewListing) => number
 }
 
+const placeholder = '/listings/placeholder.svg'
 const field = 'mt-2 min-h-12 w-full rounded-xl bg-background px-3 py-3 text-base font-normal ring-1 ring-primary/20 focus:outline-primary'
 
 // Keep a small copy so a phone photo doesn't exhaust browser storage.
@@ -28,9 +30,9 @@ async function preparePhoto(file: File) {
   return canvas.toDataURL('image/jpeg', 0.82)
 }
 
-export default function CreateListing({ districts, onCreate }: CreateListingProps) {
+export default function ListingForm({ listing, districts, onSave }: ListingFormProps) {
   const navigate = useNavigate()
-  const [photo, setPhoto] = useState('')
+  const [photo, setPhoto] = useState(listing && listing.imageUrl !== placeholder ? listing.imageUrl : '')
   const [processing, setProcessing] = useState(false)
   const [error, setError] = useState('')
 
@@ -66,10 +68,10 @@ export default function CreateListing({ districts, onCreate }: CreateListingProp
 
     let id: number
     try {
-      id = onCreate({
+      id = onSave({
         title, category: category.name, location, price,
         description: String(data.get('description')).trim(),
-        imageUrl: photo || '/listings/placeholder.svg',
+        imageUrl: photo || placeholder,
       })
     } catch {
       setError('Could not save this listing. Check browser storage or try removing the photo.')
@@ -80,7 +82,7 @@ export default function CreateListing({ districts, onCreate }: CreateListingProp
 
   return (
     <section className="sell-page mx-auto">
-      <h1 className="text-2xl font-bold md:text-3xl">Sell an item</h1>
+      <h1 className="text-2xl font-bold md:text-3xl">{listing ? 'Edit listing' : 'Sell an item'}</h1>
       <p className="mt-2 text-sm text-muted">This demo saves your listing in this browser only. Other people can’t see it.</p>
       <form onSubmit={submit} onChange={() => setError('')}
         className="sell-form rounded-2xl border border-gray-200 bg-surface text-sm font-medium">
@@ -107,13 +109,13 @@ export default function CreateListing({ districts, onCreate }: CreateListingProp
 
         <label className="block">
           Title
-          <input name="title" required placeholder="e.g. City bicycle" className={field} />
+          <input name="title" defaultValue={listing?.title} required placeholder="e.g. City bicycle" className={field} />
         </label>
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="min-w-0">
             Category
             <span className="relative block mt-2">
-              <select className="sell-select" name="category" required defaultValue="">
+              <select className="sell-select" name="category" required defaultValue={listing?.category ?? ''}>
                 <option disabled value="">Choose a category</option>
                 {categories.map(({ name }) => <option key={name} value={name}>{name}</option>)}
               </select>
@@ -123,7 +125,7 @@ export default function CreateListing({ districts, onCreate }: CreateListingProp
           <label className="min-w-0">
             Tashkent district
             <span className="relative block mt-2">
-              <select className="sell-select" name="district" required defaultValue="">
+              <select className="sell-select" name="district" required defaultValue={listing?.location ?? ''}>
                 <option disabled value="">Choose a district</option>
                 {districts.map(name => <option key={name} value={name}>{name}</option>)}
               </select>
@@ -133,7 +135,7 @@ export default function CreateListing({ districts, onCreate }: CreateListingProp
         </div>
         <label className="block">
           Price (UZS)
-          <input name="price" inputMode="numeric" required placeholder="0" className={field}
+          <input name="price" defaultValue={formatPrice(listing?.price)} inputMode="numeric" required placeholder="0" className={field}
             onBlur={event => {
               const amount = parsePrice(event.target.value)
               if (!Number.isNaN(amount)) event.target.value = formatPrice(amount)
@@ -142,14 +144,14 @@ export default function CreateListing({ districts, onCreate }: CreateListingProp
         </label>
         <label className="block">
           Description (optional)
-          <textarea name="description" rows={4} className={field} placeholder="Describe the condition and what’s included." />
+          <textarea name="description" defaultValue={listing?.description} rows={4} className={field} placeholder="Describe the condition and what’s included." />
         </label>
         {error && <p role="alert" className="text-red-700">{error}</p>}
         <div className="sell-actions">
-          <Link to="/" className="text-primary hover:bg-background">Cancel</Link>
+          <Link to={listing ? `/listing/${listing.id}` : '/'} replace={!!listing} className="text-primary hover:bg-background">Cancel</Link>
           <button type="submit" disabled={processing}
             className="cursor-pointer bg-primary text-base font-semibold text-white shadow-sm hover:bg-primary/90 disabled:cursor-wait disabled:opacity-50">
-            Create listing
+            {listing ? 'Save changes' : 'Create listing'}
           </button>
         </div>
       </form>

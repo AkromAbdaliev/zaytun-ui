@@ -55,3 +55,14 @@ export function saveLocalListing(input: NewListing): Listing {
   localStorage.setItem(localKey, JSON.stringify([listing, ...previous]))
   return listing
 }
+
+export function updateLocalListing(id: number, input: NewListing): Listing {
+  const previous = loadLocalListings()
+  const original = previous.find(item => item.id === id)
+  if (!original) throw new Error('Local listing no longer available')
+
+  const updated = { ...input, id, publishedAt: original.publishedAt }
+  const listings = previous.map(item => item.id === id ? updated : item)
+  localStorage.setItem(localKey, JSON.stringify(listings))
+  return updated
+}
