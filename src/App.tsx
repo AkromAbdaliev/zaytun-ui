@@ -5,6 +5,7 @@ import Header from './components/Header'
 import ListingGrid from './components/ListingGrid'
 import MobileNav, { type Page } from './components/MobileNav'
 import SearchSection from './components/SearchSection'
+import type { Category } from './data/categories'
 
 const messages = {
   Sell: 'Creating listings is not available yet.',
@@ -16,6 +17,7 @@ const messages = {
 function App() {
   const [page, setPage] = useState<Page>('Home')
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState<Category | null>(null)
   const searchTerm = query.trim().toLowerCase()
   const [favourites, setFavourites] = useState<number[]>([])
 
@@ -42,10 +44,11 @@ function App() {
         )}
       </div>
       <main className={`mx-auto flow-root min-h-[65dvh] max-w-7xl px-4 pb-4 md:px-6 md:pb-8 ${page === "Home" ? "" : "pt-4 md:pt-8"}`}>
-        {page === 'Home' && <CategoryGrid />}
+        {page === 'Home' && <CategoryGrid selected={category} onSelect={setCategory} />}
         {page === 'Home' || page === 'Saved' ? (
           <ListingGrid
-            key={searchTerm}
+            key={`${category}:${searchTerm}`}
+            category={category}
             searchTerm={searchTerm}
             savedOnly={page === 'Saved'}
             favourites={favourites}

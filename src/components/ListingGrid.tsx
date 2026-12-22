@@ -1,21 +1,26 @@
 import { useState } from 'react'
+import type { Category } from '../data/categories'
 import { listings } from '../data/listings'
 import ListingCard from './ListingCard'
 
 const initialCount = 4
 
 interface ListingGridProps {
+  category: Category | null
   searchTerm: string
   savedOnly: boolean
   favourites: number[]
   onToggleFavourite: (id: number) => void
 }
 
-export default function ListingGrid({ searchTerm, savedOnly, favourites, onToggleFavourite }: ListingGridProps) {
+export default function ListingGrid({ category, searchTerm, savedOnly, favourites, onToggleFavourite }: ListingGridProps) {
   const [visibleCount, setVisibleCount] = useState(initialCount)
   const matches = savedOnly
     ? listings.filter(listing => favourites.includes(listing.id))
-    : listings.filter(listing => listing.title.toLowerCase().includes(searchTerm))
+    : listings.filter(listing =>
+        (category === null || listing.category === category) &&
+        listing.title.toLowerCase().includes(searchTerm)
+      )
   const visibleListings = savedOnly ? matches : matches.slice(0, visibleCount)
   const canPaginate = !savedOnly && matches.length > initialCount
   const showingAll = visibleCount >= matches.length
@@ -27,7 +32,7 @@ export default function ListingGrid({ searchTerm, savedOnly, favourites, onToggl
       ) : (
         <div className="mb-4 flex items-center justify-between gap-2">
           <h2 id="listings-heading" tabIndex={-1} aria-live="polite" className="scroll-mt-52 text-xl font-semibold md:scroll-mt-4 md:text-2xl">
-            {searchTerm ? `Results (${matches.length})` : (
+            {category || searchTerm ? `${category ?? 'Results'} (${matches.length})` : (
               <>Discover<span className="hidden md:inline"> listings</span></>
             )}
           </h2>
@@ -45,7 +50,7 @@ export default function ListingGrid({ searchTerm, savedOnly, favourites, onToggl
 
       {visibleListings.length === 0 && (
         <p className="text-muted">
-          {savedOnly ? 'Tap the heart on a listing to save it here.' : 'No listings found. Try another search.'}
+          {savedOnly ? 'Tap the heart on a listing to save it here.' : 'No listings found. Try a different category or search.'}
         </p>
       )}
 
