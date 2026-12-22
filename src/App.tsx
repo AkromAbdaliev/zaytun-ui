@@ -10,6 +10,7 @@ import MobileNav from './components/MobileNav'
 import SearchSection from './components/SearchSection'
 import type { Category } from './data/categories'
 import { useListings } from './hooks/useListings'
+import ListingDetails from './pages/ListingDetails'
 
 function MessagePage({ title, message }: { title: string; message: string }) {
   return (
@@ -110,6 +111,18 @@ function App() {
         <Routes>
           <Route path="/" element={renderListings(false)} />
           <Route path="/saved" element={renderListings(true)} />
+          <Route
+            path="/listing/:id"
+            element={state.status === 'ready' ? (
+              <ListingDetails
+                listings={state.listings}
+                favourites={favourites}
+                onToggleFavourite={toggleFavourite}
+              />
+            ) : (
+              <ListingStatus status={state.status} savedOnly={false} onRetry={retry} />
+            )}
+          />
           <Route path="/sell" element={<MessagePage title="Sell" message="Creating listings is not available yet." />} />
           <Route path="/messages" element={<MessagePage title="Chat" message="You have no messages yet." />} />
           <Route path="/profile" element={<MessagePage title="Profile" message="Profile settings are not available yet." />} />

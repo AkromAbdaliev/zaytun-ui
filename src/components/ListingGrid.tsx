@@ -91,12 +91,12 @@ export default function ListingGrid({
       )}
 
       <div className="grid grid-cols-2 gap-3 md:gap-4">
-        {visibleListings.map(({ id, ...listing }) => (
+        {visibleListings.map(listing => (
           <ListingCard
-            key={id}
+            key={listing.id}
             {...listing}
-            isFavourite={favourites.includes(id)}
-            onToggleFavourite={() => onToggleFavourite(id)}
+            isFavourite={favourites.includes(listing.id)}
+            onToggleFavourite={() => onToggleFavourite(listing.id)}
           />
         ))}
       </div>
