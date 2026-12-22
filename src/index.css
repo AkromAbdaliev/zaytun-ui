@@ -14,3 +14,38 @@
     @apply bg-background text-heading;
   }
 }
+.district-picker {
+  position: fixed;
+  inset: auto 0 max(0.75rem, env(safe-area-inset-bottom));
+  margin: 0 auto;
+  width: min(24rem, 100% - 1.5rem);
+  max-height: 80dvh;
+}
+
+.district-picker::backdrop {
+  background: rgb(38 51 34 / 30%);
+}
+
+@media (min-width: 48rem) {
+  .district-picker {
+    inset: 0;
+    margin: auto;
+    width: 18rem;
+  }
+
+  @supports (position-area: bottom span-right) {
+    .district-picker {
+      inset: auto;
+      position-area: bottom span-right;
+      position-try-fallbacks: flip-block;
+      position-try-order: most-height;
+      justify-self: start;
+      margin: 0.5rem 0;
+      max-height: min(22rem, 100% - 1rem);
+    }
+
+    .district-picker::backdrop {
+      background: transparent;
+    }
+  }
+}

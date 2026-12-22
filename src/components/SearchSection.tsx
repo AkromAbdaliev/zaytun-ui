@@ -1,4 +1,4 @@
-import { ChevronDown, MapPin, Search } from 'lucide-react'
+import { Check, ChevronDown, MapPin, Search, X } from 'lucide-react'
 import { listings } from '../data/listings'
 
 const districts = [...new Set(listings.map(listing => listing.location))].sort()
@@ -57,22 +57,50 @@ export default function SearchSection({
 
       </form>
 
-      <label className="relative mt-2 flex w-fit items-center gap-2 text-sm text-primary md:mt-4">
+      <button
+        type="button"
+        popoverTarget="district-picker"
+        className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium text-primary hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary md:mt-4 md:bg-surface/70"
+      >
         <MapPin size={18} />
-        <select
-          aria-label="Filter listings by Tashkent district"
-          value={district}
-          onChange={event => onDistrictChange(event.target.value)}
-          className="min-h-10 cursor-pointer appearance-none rounded bg-transparent pr-6 focus-visible:outline-2 focus-visible:outline-primary md:min-h-0"
-        >
-          <option value="">All Tashkent districts</option>
-          {districts.map(name => (
-            <option key={name} value={name}>{name}</option>
-          ))}
-        </select>
-        <ChevronDown className="pointer-events-none absolute right-0" size={16} />
-      </label>
+        {district || 'All Tashkent districts'}
+        <ChevronDown size={16} />
+      </button>
 
+      <div
+        id="district-picker"
+        popover="auto"
+        role="group"
+        aria-label="Filter listings by Tashkent district"
+        className="district-picker overflow-y-auto overscroll-contain rounded-2xl border border-primary/15 bg-surface p-2 text-heading shadow-xl"
+      >
+        <div className="sticky top-0 flex items-center justify-between bg-surface pl-3">
+          <h2 className="font-semibold">Tashkent districts</h2>
+          <button
+            type="button"
+            aria-label="Close districts"
+            popoverTarget="district-picker"
+            popoverTargetAction="hide"
+            className="grid size-11 cursor-pointer place-items-center rounded-full text-muted hover:bg-background"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        {['', ...districts].map(name => (
+          <button
+            key={name}
+            type="button"
+            popoverTarget="district-picker"
+            popoverTargetAction="hide"
+            aria-pressed={district === name}
+            onClick={() => onDistrictChange(name)}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl px-3 text-sm hover:bg-background focus-visible:-outline-offset-2 focus-visible:outline-primary aria-pressed:bg-accent aria-pressed:font-medium aria-pressed:text-primary"
+          >
+            {name || 'All Tashkent districts'}
+            {district === name && <Check size={18} />}
+          </button>
+        ))}
+      </div>
     </section>
   )
 }
