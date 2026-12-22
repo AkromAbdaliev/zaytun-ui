@@ -2,7 +2,7 @@ import { useState } from 'react'
 import CategoryGrid from './components/CategoryGrid'
 import Footer from './components/Footer'
 import Header from './components/Header'
-import type { PriceRange } from './components/ListingControls'
+import type { PriceRange, SortOrder } from './components/ListingControls'
 import ListingGrid from './components/ListingGrid'
 import MobileNav, { type Page } from './components/MobileNav'
 import SearchSection from './components/SearchSection'
@@ -21,6 +21,7 @@ function App() {
   const [category, setCategory] = useState<Category | null>(null)
   const [district, setDistrict] = useState('')
   const [price, setPrice] = useState<PriceRange>({})
+  const [sort, setSort] = useState<SortOrder>('default')
   const searchTerm = query.trim().toLowerCase()
   const [favourites, setFavourites] = useState<number[]>([])
 
@@ -57,6 +58,8 @@ function App() {
           <ListingGrid
             key={`${category}:${district}:${searchTerm}`}
             district={district}
+            sort={sort}
+            onSortChange={setSort}
             price={price}
             onPriceChange={setPrice}
             category={category}

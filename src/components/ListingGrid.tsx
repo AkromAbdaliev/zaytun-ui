@@ -2,11 +2,13 @@ import { useState } from 'react'
 import type { Category } from '../data/categories'
 import { listings } from '../data/listings'
 import ListingCard from './ListingCard'
-import ListingControls, { type PriceRange } from './ListingControls'
+import ListingControls, { type PriceRange, type SortOrder } from './ListingControls'
 
 const initialCount = 4
 
 interface ListingGridProps {
+  sort: SortOrder
+  onSortChange: (sort: SortOrder) => void
   price: PriceRange
   onPriceChange: (price: PriceRange) => void
   district: string
@@ -18,7 +20,8 @@ interface ListingGridProps {
 }
 
 export default function ListingGrid({
-  price, onPriceChange, district, category, searchTerm, savedOnly, favourites, onToggleFavourite,
+  price, onPriceChange, sort, onSortChange,
+  district, category, searchTerm, savedOnly, favourites, onToggleFavourite,
 }: ListingGridProps) {
   const [visibleCount, setVisibleCount] = useState(initialCount)
   const matches = savedOnly
@@ -30,6 +33,14 @@ export default function ListingGrid({
         (category === null || listing.category === category) &&
         listing.title.toLowerCase().includes(searchTerm)
       )
+
+  // filter() returns a fresh array, so sorting it keeps the original listing order intact.
+  if (!savedOnly) {
+    if (sort === 'low') matches.sort((a, b) => a.price - b.price)
+    if (sort === 'high') matches.sort((a, b) => b.price - a.price)
+    if (sort === 'newest') matches.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  }
+
   const visibleListings = savedOnly ? matches : matches.slice(0, visibleCount)
   const canPaginate = !savedOnly && matches.length > initialCount
   const showingAll = visibleCount >= matches.length
@@ -59,6 +70,11 @@ export default function ListingGrid({
 
       {!savedOnly && (
         <ListingControls
+          sort={sort}
+          onSortChange={order => {
+            setVisibleCount(initialCount)
+            onSortChange(order)
+          }}
           price={price}
           onPriceChange={range => {
             setVisibleCount(initialCount)
