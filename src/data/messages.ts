@@ -12,8 +12,6 @@ const examples: Message[] = [
   { listingId: 1, sender: 'seller', text: 'Yes, it is. You can see it in Chilonzor.', sentAt: '2026-12-19T14:26:00+05:00' },
 ]
 
-const storageKey = 'zaytun.messages'
-
 function isMessage(value: unknown): value is Message {
   if (!value || typeof value !== 'object') return false
   const message = value as Partial<Message>
@@ -23,9 +21,9 @@ function isMessage(value: unknown): value is Message {
     && (message.sender === 'me' || message.sender === 'seller')
 }
 
-export function loadMessages(): Message[] {
+export function loadMessages(userId?: number): Message[] {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
+    const stored: unknown = JSON.parse(localStorage.getItem(`zaytun.messages.${userId ?? 'guest'}`) ?? 'null')
     if (Array.isArray(stored) && stored.every(isMessage)) return stored
   } catch {
     // The demo conversations still work when browser storage is unavailable.
@@ -33,6 +31,6 @@ export function loadMessages(): Message[] {
   return examples
 }
 
-export function saveMessages(messages: Message[]) {
-  localStorage.setItem(storageKey, JSON.stringify(messages))
+export function saveMessages(messages: Message[], userId?: number) {
+  localStorage.setItem(`zaytun.messages.${userId ?? 'guest'}`, JSON.stringify(messages))
 }

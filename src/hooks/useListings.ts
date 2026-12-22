@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext'
 import { useEffect, useState } from 'react'
 import {
   deleteLocalListing, fetchListings, loadLocalListings, saveLocalListing, updateLocalListing,
@@ -9,7 +10,9 @@ type ListingState =
   | { status: 'ready'; listings: Listing[] }
 
 export function useListings() {
-  const [localListings, setLocalListings] = useState(loadLocalListings)
+  const { user } = useAuth()
+  const localKey = `zaytun.listings.${user?.id ?? 'guest'}`
+  const [localListings, setLocalListings] = useState(() => loadLocalListings(localKey))
   const [state, setState] = useState<ListingState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
@@ -34,19 +37,19 @@ export function useListings() {
   }
 
   function createListing(input: NewListing) {
-    const listing = saveLocalListing(input)
+    const listing = saveLocalListing(localKey, input)
     setLocalListings(current => [listing, ...current])
     return listing.id
   }
 
   function updateListing(id: number, input: NewListing) {
-    const updated = updateLocalListing(id, input)
+    const updated = updateLocalListing(localKey, id, input)
     setLocalListings(current => current.map(item => item.id === id ? updated : item))
     return id
   }
 
   function deleteListing(id: number) {
-    const remaining = deleteLocalListing(id)
+    const remaining = deleteLocalListing(localKey, id)
     setLocalListings(remaining)
   }
 

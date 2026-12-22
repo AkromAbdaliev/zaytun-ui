@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ChevronRight, MessageCircle, Send } from 'lucide-react'
 import { Link, useParams } from 'react-router'
@@ -80,7 +81,8 @@ function Chat({ listing, messages, onSend }: ChatProps) {
 
 export default function Messages({ listings }: { listings: Listing[] }) {
   const { id } = useParams()
-  const [messages, setMessages] = useState(loadMessages)
+  const { user } = useAuth()
+  const [messages, setMessages] = useState(() => loadMessages(user?.id))
   const [storageFailed, setStorageFailed] = useState(false)
   const active = listings.find(listing => String(listing.id) === id)
   const latest = new Map<number, Message>()
@@ -94,7 +96,7 @@ export default function Messages({ listings }: { listings: Listing[] }) {
     const next: Message[] = [...messages, { listingId: active.id, text, sender: 'me', sentAt: new Date().toISOString() }]
     setMessages(next)
     try {
-      saveMessages(next)
+      saveMessages(next, user?.id)
       setStorageFailed(false)
     } catch {
       setStorageFailed(true)

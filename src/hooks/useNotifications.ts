@@ -1,10 +1,9 @@
+import { useAuth } from '../context/AuthContext'
 import { useEffect, useState } from 'react'
 import type { Listing } from '../data/listings'
 import { loadMessages } from '../data/messages'
 
-const readKey = 'zaytun.readNotifications'
-
-function loadReadIds(): string[] {
+function loadReadIds(readKey: string): string[] {
   try {
     const ids: unknown = JSON.parse(localStorage.getItem(readKey) ?? '[]')
     return Array.isArray(ids) ? ids.filter(id => typeof id === 'string') : []
@@ -14,8 +13,10 @@ function loadReadIds(): string[] {
 }
 
 export function useNotifications(listings: Listing[], localListings: Listing[]) {
-  const [readIds, setReadIds] = useState(loadReadIds)
-  const [replies] = useState(() => loadMessages().filter(message => message.sender === 'seller'))
+  const { user } = useAuth()
+  const readKey = `zaytun.readNotifications.${user?.id ?? 'guest'}`
+  const [readIds, setReadIds] = useState(() => loadReadIds(readKey))
+  const [replies] = useState(() => loadMessages(user?.id).filter(message => message.sender === 'seller'))
 
   const items = localListings.map(listing => ({
     id: `listing:${listing.id}`,
@@ -50,7 +51,7 @@ export function useNotifications(listings: Listing[], localListings: Listing[]) 
     } catch {
       // Read status still works in memory when storage is blocked.
     }
-  }, [readIds])
+  }, [readIds, readKey])
 
   function markRead(id: string) {
     setReadIds(previous => previous.includes(id) ? previous : [...previous, id])

@@ -31,9 +31,7 @@ function MessagePage({ title, message }: { title: string; message: string }) {
   )
 }
 
-const favouritesKey = 'zaytun.favourites'
-
-function loadFavourites(): number[] {
+function loadFavourites(favouritesKey: string): number[] {
   try {
     const ids: unknown = JSON.parse(localStorage.getItem(favouritesKey) ?? '[]')
     if (!Array.isArray(ids)) return []
@@ -72,7 +70,8 @@ function App() {
   const [price, setPrice] = useState<PriceRange>({})
   const [sort, setSort] = useState<SortOrder>('default')
   const searchTerm = query.trim().toLowerCase()
-  const [storedFavourites, setFavourites] = useState(loadFavourites)
+  const favouritesKey = `zaytun.favourites.${user?.id ?? 'guest'}`
+  const [storedFavourites, setFavourites] = useState(() => loadFavourites(favouritesKey))
   const favourites = user ? storedFavourites : []
 
   useEffect(() => {
@@ -81,7 +80,7 @@ function App() {
     } catch {
       // Keep favourites in React state if browser storage is blocked or full.
     }
-  }, [storedFavourites])
+  }, [storedFavourites, favouritesKey])
 
   useLayoutEffect(() => {
     if (navigationType !== 'POP') window.scrollTo(0, 0)

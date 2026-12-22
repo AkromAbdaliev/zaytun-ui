@@ -37,9 +37,7 @@ export async function fetchListings(signal: AbortSignal): Promise<Listing[]> {
 
 export type NewListing = Omit<Listing, 'id' | 'publishedAt'>
 
-const localKey = 'zaytun.listings'
-
-export function loadLocalListings(): Listing[] {
+export function loadLocalListings(localKey: string): Listing[] {
   try {
     const data: unknown = JSON.parse(localStorage.getItem(localKey) ?? '[]')
     return Array.isArray(data) ? data.filter(isListing) : []
@@ -48,16 +46,16 @@ export function loadLocalListings(): Listing[] {
   }
 }
 
-export function saveLocalListing(input: NewListing): Listing {
-  const previous = loadLocalListings()
+export function saveLocalListing(localKey: string, input: NewListing): Listing {
+  const previous = loadLocalListings(localKey)
   const id = Math.max(Date.now(), ...previous.map(item => item.id + 1))
   const listing = { ...input, id, publishedAt: new Date().toISOString() }
   localStorage.setItem(localKey, JSON.stringify([listing, ...previous]))
   return listing
 }
 
-export function updateLocalListing(id: number, input: NewListing): Listing {
-  const previous = loadLocalListings()
+export function updateLocalListing(localKey: string, id: number, input: NewListing): Listing {
+  const previous = loadLocalListings(localKey)
   const original = previous.find(item => item.id === id)
   if (!original) throw new Error('Local listing no longer available')
 
@@ -67,8 +65,8 @@ export function updateLocalListing(id: number, input: NewListing): Listing {
   return updated
 }
 
-export function deleteLocalListing(id: number): Listing[] {
-  const previous = loadLocalListings()
+export function deleteLocalListing(localKey: string, id: number): Listing[] {
+  const previous = loadLocalListings(localKey)
   const remaining = previous.filter(item => item.id !== id)
   if (remaining.length === previous.length) throw new Error('Local listing no longer available')
 
