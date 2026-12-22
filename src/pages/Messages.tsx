@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ChevronRight, MessageCircle, Send } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+import PublishedTime from '../components/PublishedTime'
 import type { Listing } from '../data/listings'
 import { loadMessages, saveMessages, type Message } from '../data/messages'
 import { formatPrice } from '../price'
-
-const timestamp = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Tashkent', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
-})
 
 interface ChatProps {
   listing: Listing
@@ -51,9 +48,7 @@ function Chat({ listing, messages, onSend }: ChatProps) {
               <span className="sr-only">{sender === 'me' ? 'You' : 'Seller'}: </span>
               {text}
             </p>
-            <time dateTime={sentAt} className="mt-1 block text-right text-xs opacity-80">
-              {timestamp.format(new Date(sentAt))}
-            </time>
+            <PublishedTime publishedAt={sentAt} variant="chat" className="mt-1 block text-right text-xs opacity-80" />
           </div>
         ))}
       </div>
