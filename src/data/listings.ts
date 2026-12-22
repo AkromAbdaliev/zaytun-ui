@@ -66,3 +66,12 @@ export function updateLocalListing(id: number, input: NewListing): Listing {
   localStorage.setItem(localKey, JSON.stringify(listings))
   return updated
 }
+
+export function deleteLocalListing(id: number): Listing[] {
+  const previous = loadLocalListings()
+  const remaining = previous.filter(item => item.id !== id)
+  if (remaining.length === previous.length) throw new Error('Local listing no longer available')
+
+  localStorage.setItem(localKey, JSON.stringify(remaining))
+  return remaining
+}

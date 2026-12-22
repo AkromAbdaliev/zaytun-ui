@@ -37,7 +37,7 @@ function loadFavourites(): number[] {
 }
 
 function App() {
-  const { state, localListings, retry, createListing, updateListing } = useListings()
+  const { state, localListings, retry, createListing, updateListing, deleteListing } = useListings()
   const districts = state.status === 'ready'
     ? [...new Set(state.listings.map(listing => listing.location))].sort()
     : []
@@ -69,6 +69,11 @@ function App() {
       ? ids.filter(itemId => itemId !== id)
       : [...ids, id]
     )
+  }
+
+  function handleDelete(id: number) {
+    deleteListing(id)
+    setFavourites(ids => ids.filter(itemId => itemId !== id))
   }
 
   function renderListings(savedOnly: boolean) {
@@ -117,6 +122,7 @@ function App() {
             path="/listing/:id"
             element={state.status === 'ready' ? (
               <ListingDetails
+                onDelete={handleDelete}
                 localListings={localListings}
                 listings={state.listings}
                 favourites={favourites}

@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { fetchListings, loadLocalListings, saveLocalListing, updateLocalListing, type Listing, type NewListing } from '../data/listings'
+import {
+  deleteLocalListing, fetchListings, loadLocalListings, saveLocalListing, updateLocalListing,
+  type Listing, type NewListing,
+} from '../data/listings'
 
 type ListingState =
   | { status: 'loading' | 'error' }
@@ -42,9 +45,14 @@ export function useListings() {
     return id
   }
 
+  function deleteListing(id: number) {
+    const remaining = deleteLocalListing(id)
+    setLocalListings(remaining)
+  }
+
   const combined: ListingState = state.status === 'ready'
     ? { status: 'ready', listings: [...localListings, ...state.listings] }
     : state
 
-  return { state: combined, localListings, retry, createListing, updateListing }
+  return { state: combined, localListings, retry, createListing, updateListing, deleteListing }
 }
