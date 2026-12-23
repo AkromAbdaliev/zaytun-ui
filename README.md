@@ -1,75 +1,55 @@
-# React + TypeScript + Vite
+<h1 align="center">Zaytun</h1>
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<p align="center">
+  A local marketplace for buying and selling secondhand goods in Tashkent.
+</p>
 
-Currently, two official plugins are available:
+<p align="center">
+  <a href="#run-locally">Run locally</a> ·
+  <a href="#try-the-marketplace">Try the marketplace</a> ·
+  <a href="https://github.com/AkromAbdaliev/Zaytun">FastAPI backend</a>
+</p>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![Zaytun on mobile showing the marketplace, a saved chair listing and a conversation about pickup](docs/marketplace.jpg)
 
-## React Compiler
+<p align="center"><sub>Mobile views with sample listings and messages</sub></p>
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Zaytun lets buyers search by district, compare prices in Uzbek soums (UZS), and message sellers directly. Each buyer has a separate conversation with the seller, even when several people ask about the same listing.
 
-## Expanding the ESLint configuration
+The responsive web app uses **React**, **TypeScript**, **Vite**, and **Tailwind CSS**. The [Zaytun API](https://github.com/AkromAbdaliev/Zaytun) handles accounts, listings, photos, favourites, and messages.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Run locally
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Use Node.js 22.13+ (22.x) or 24.x with npm. Start the [backend](https://github.com/AkromAbdaliev/Zaytun#readme) at `http://127.0.0.1:8000` first. Verify it by opening the [API docs](http://127.0.0.1:8000/docs).
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://github.com/AkromAbdaliev/zaytun-ui.git
+cd zaytun-ui
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Open [localhost:5173](http://localhost:5173) or the URL printed by Vite. No frontend `.env` file is required.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+> **Starting with an empty database?** After applying the backend migrations, run `python -m app.categories.seed` from the backend directory with its virtual environment active. This adds categories without creating sample listings.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Try the marketplace
 
-```
+1. **Publish an item.** Create an account, select **Sell an item**, and add a title, category, district, and price. A photo is optional. Enter `0` to give the item away.
+2. **Find it as a buyer.** Open a private browser window and register a second account. Filter by district or price, open the item, and select the heart to save it.
+3. **Arrange pickup.** Choose **Message seller**. Return to the first window and open **Messages** to reply. The inbox checks for new messages every five seconds while the page is visible.
+
+## Development
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server with hot reload |
+| `npm run lint` | Check the source with ESLint |
+| `npm run build` | Type-check the app and build production files in `dist/` |
+| `npm run preview` | Serve the latest build locally |
+
+### API routing
+
+The [API client](src/data/api.ts) sends requests to `/api`. During development, [Vite](vite.config.ts) forwards them to FastAPI and strips the prefix. For example, `/api/listing` becomes `http://127.0.0.1:8000/listing`.
+
+For deployment, serve `dist/` and proxy `/api/*` to the backend on the same origin so the browser can send the HTTP-only session cookie. Route other application paths to `index.html` so opening a listing or conversation directly works on refresh.
