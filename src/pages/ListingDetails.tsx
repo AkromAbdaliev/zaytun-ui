@@ -69,7 +69,7 @@ export default function ListingDetails({
           </button>
           {!isOwner && (
             <Link
-              to={`/messages/${listing.id}`}
+              to={`/messages/${listing.id}/${listing.ownerId}`}
               className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 font-medium text-primary motion-safe:transition hover:bg-accent motion-safe:active:scale-[0.98]"
             >
               <MessageCircle size={18} /> Message seller

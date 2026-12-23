@@ -1,29 +1,43 @@
+import { api } from './api'
+
 export interface Message {
-  listingId: number
-  text: string
-  sentAt: string
-  sender: 'me' | 'seller'
+  id: number
+  sender_id: number
+  receiver_id: number
+  listing_id: number
+  content: string
+  created_at: string
+  is_read: boolean
 }
 
-function isMessage(value: unknown): value is Message {
-  if (!value || typeof value !== 'object') return false
-  const message = value as Partial<Message>
-  return Number.isSafeInteger(message.listingId)
-    && typeof message.text === 'string'
-    && typeof message.sentAt === 'string' && !Number.isNaN(Date.parse(message.sentAt))
-    && (message.sender === 'me' || message.sender === 'seller')
+export interface Conversation extends Message {
+  other_user_id: number
+  username: string | null
+  unread_count: number
 }
 
-export function loadMessages(userId?: number): Message[] {
-  try {
-    const stored: unknown = JSON.parse(localStorage.getItem(`zaytun.api.messages.${userId ?? 'guest'}`) ?? 'null')
-    if (Array.isArray(stored) && stored.every(isMessage)) return stored
-  } catch {
-    // The demo conversations still work when browser storage is unavailable.
-  }
-  return []
+export function participantName(thread: Conversation) {
+  return thread.username?.trim() || `User #${thread.other_user_id}`
 }
 
-export function saveMessages(messages: Message[], userId?: number) {
-  localStorage.setItem(`zaytun.api.messages.${userId ?? 'guest'}`, JSON.stringify(messages))
+export function conversationPath(thread: Conversation) {
+  return `/messages/${thread.listing_id}/${thread.other_user_id}`
+}
+
+export async function getThread(listingId: number, peer: number, signal: AbortSignal): Promise<Message[]> {
+  const response = await api(`/messages/thread/${listingId}/${peer}`, { signal })
+  return response.json()
+}
+
+export function markThreadRead(listingId: number, peer: number, through: number) {
+  return api(`/messages/thread/${listingId}/${peer}/read?through_id=${through}`, { method: 'PATCH' })
+}
+
+export async function sendMessage(listingId: number, peer: number, content: string): Promise<Message> {
+  const response = await api('/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ listing_id: listingId, receiver_id: peer, content }),
+  })
+  return response.json()
 }

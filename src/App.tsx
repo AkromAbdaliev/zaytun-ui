@@ -11,6 +11,7 @@ import MobileNav from './components/MobileNav'
 import MyListings from './components/MyListings'
 import SearchSection from './components/SearchSection'
 import { tashkentDistricts } from './data/categories'
+import { useConversations } from './hooks/useConversations'
 import { useNotifications } from './hooks/useNotifications'
 import { useFavourites } from './hooks/useFavourites'
 import { useListings } from './hooks/useListings'
@@ -45,7 +46,8 @@ function App() {
   const { user } = useAuth()
   const { state, mine, retry, save, savePhoto, deleteListing } = useListings()
   const listings = state.status === 'ready' ? state.listings : []
-  const inbox = useNotifications(listings, mine)
+  const conversations = useConversations()
+  const inbox = useNotifications(listings, mine, conversations)
   const districts = [...new Set([...tashkentDistricts, ...listings.map(item => item.location).filter(Boolean)])].sort()
   const home = useMatch('/')
   const location = useLocation()
@@ -82,6 +84,7 @@ function App() {
   async function handleDelete(id: number) {
     await deleteListing(id)
     favourites.forget(id)
+    conversations.refresh()
   }
 
   function renderListings(savedOnly: boolean) {
@@ -184,9 +187,9 @@ function App() {
               )}
             />
             <Route
-              path="/messages/:id?"
+              path="/messages/:id?/:peer?"
               element={state.status === 'ready' ? (
-                <Messages listings={state.listings.filter(item => item.ownerId !== user?.id)} />
+                <Messages listings={listings} conversations={conversations} />
               ) : state.status === 'error' ? (
                 <section className="py-8 text-center">
                   <p role="alert">Couldn’t load the listings for your conversations.</p>

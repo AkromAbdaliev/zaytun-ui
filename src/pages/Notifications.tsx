@@ -6,7 +6,7 @@ import type { useNotifications } from '../hooks/useNotifications'
 
 type NotificationsProps = ReturnType<typeof useNotifications>
 
-export default function Notifications({ notifications, unreadCount, markRead, markAllRead }: NotificationsProps) {
+export default function Notifications({ notifications, unreadCount, markRead, markAllRead, marking, readFailed, conversations }: NotificationsProps) {
   const [unreadOnly, setUnreadOnly] = useState(false)
   const visible = unreadOnly ? notifications.filter(item => item.unread) : notifications
 
@@ -16,14 +16,18 @@ export default function Notifications({ notifications, unreadCount, markRead, ma
         <h1 className="text-2xl font-bold md:text-3xl">Notifications</h1>
         <button
           type="button"
-          disabled={!unreadCount}
+          disabled={!unreadCount || marking}
           onClick={markAllRead}
           className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-primary motion-safe:transition enabled:hover:underline disabled:cursor-default disabled:opacity-50"
         >
           <CheckCheck size={18} /> Mark all as read
         </button>
       </div>
-      <p className="mt-1 text-sm text-muted">Updates about your listings.</p>
+      <p className="mt-1 text-sm text-muted">Updates about your listings and conversations.</p>
+      {readFailed && <p role="alert" className="text-red-700">Couldn’t mark all notifications as read. Try again.</p>}
+      {conversations.failed && <p role="alert" className="text-red-700">
+        Couldn’t load messages. <button className="underline" onClick={conversations.refresh}>Try again</button>
+      </p>}
 
       <div className="my-5 flex gap-2">
         {['All', 'Unread'].map(label => (
@@ -39,7 +43,9 @@ export default function Notifications({ notifications, unreadCount, markRead, ma
         ))}
       </div>
 
-      {visible.length === 0 ? (
+      {conversations.loading && !visible.length ? (
+        <p role="status">Loading notifications…</p>
+      ) : visible.length === 0 ? (
         <div role="status" className="rounded-2xl border border-gray-200 bg-surface px-4 py-12 text-center">
           <Bell className="mx-auto mb-3 text-primary" size={32} />
           <p className="font-medium">{unreadOnly ? 'You’re all caught up.' : 'No notifications yet.'}</p>
@@ -52,7 +58,7 @@ export default function Notifications({ notifications, unreadCount, markRead, ma
               <li key={item.id}>
                 <Link
                   to={item.to}
-                  onClick={() => markRead(item.id)}
+                  onClick={() => { if (!item.isMessage) markRead(item.id) }}
                   className="flex items-center gap-3 p-4 motion-safe:transition-colors hover:bg-background focus-visible:-outline-offset-2 focus-visible:outline-primary md:gap-4 md:p-5"
                 >
                   <span className={`grid size-11 shrink-0 place-items-center rounded-full ${item.unread ? 'bg-accent text-primary' : 'bg-background text-muted'}`}>
