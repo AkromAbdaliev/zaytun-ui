@@ -1,6 +1,7 @@
 import { Heart, House, MessageCircle, Plus } from 'lucide-react'
 import { NavLink } from 'react-router'
 import ProfileIcon from './ProfileIcon'
+import UnreadBadge from './UnreadBadge'
 
 const items = [
   { label: 'Home', to: '/', icon: House },
@@ -10,7 +11,7 @@ const items = [
   { label: 'Profile', to: '/profile', icon: ProfileIcon },
 ] as const
 
-export default function MobileNav() {
+export default function MobileNav({ unreadMessages }: { unreadMessages: number }) {
   return (
     <nav
       aria-label="Main"
@@ -20,10 +21,12 @@ export default function MobileNav() {
         <NavLink
           key={label}
           to={to}
+          aria-label={to === '/messages' && unreadMessages ? `Chat, ${unreadMessages} unread` : label}
           className="flex h-16 cursor-pointer flex-col items-center justify-center gap-1 text-xs text-muted aria-current:bg-accent aria-current:font-semibold aria-current:text-primary"
         >
-          <span className={`grid size-7 place-items-center ${label === 'Sell' ? 'rounded-full bg-primary text-white' : ''}`}>
+          <span className={`relative grid size-7 place-items-center ${label === 'Sell' ? 'rounded-full bg-primary text-white' : ''}`}>
             <Icon size={21} />
+            {to === '/messages' && <UnreadBadge count={unreadMessages} />}
           </span>
           {label}
         </NavLink>

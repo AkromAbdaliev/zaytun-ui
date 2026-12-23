@@ -47,6 +47,7 @@ function App() {
   const { state, mine, retry, save, savePhoto, deleteListing } = useListings()
   const listings = state.status === 'ready' ? state.listings : []
   const conversations = useConversations()
+  const unreadMessages = conversations.threads.reduce((total, thread) => total + thread.unread_count, 0)
   const inbox = useNotifications(listings, mine, conversations)
   const districts = [...new Set([...tashkentDistricts, ...listings.map(item => item.location).filter(Boolean)])].sort()
   const home = useMatch('/')
@@ -113,7 +114,7 @@ function App() {
   return (
     <div className="pb-[calc(4rem+1px+env(safe-area-inset-bottom))] md:pb-0">
       <div className="max-md:sticky max-md:top-0 max-md:z-30 max-md:bg-background">
-        <Header unreadCount={user ? inbox.unreadCount : 0} />
+        <Header unreadMessages={unreadMessages} unreadCount={user ? inbox.unreadCount : 0} />
         {home && (
           <div ref={search} className="mx-auto max-w-7xl px-4 pt-4 md:px-6 md:pt-8">
             <SearchSection
@@ -217,7 +218,7 @@ function App() {
         </Routes>
       </main>
       <Footer />
-      <MobileNav />
+      <MobileNav unreadMessages={unreadMessages} />
     </div>
   )
 }
